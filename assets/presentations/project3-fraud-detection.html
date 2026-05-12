@@ -1,0 +1,509 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petty Cash Fraud Analytics Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #39ff14;
+    --gold: #f5c842;
+    --red: #ff4757;
+    --orange: #ffa502;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #94a3b8;
+    --high: #ff4757;
+    --med: #ffa502;
+    --low: #39ff14;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .nav-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--accent);
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.75rem; color: var(--muted); text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  section {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6rem 4rem 4rem;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .container { max-width: 1100px; margin: 0 auto; width: 100%; }
+  .hero {
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(0,212,255,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(57,255,20,0.04) 0%, transparent 60%),
+      var(--bg);
+    align-items: center; text-align: left;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent); font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.35rem 0.85rem; border-radius: 2px; margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '\25C8'; font-size: 0.8rem; }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 800; line-height: 1.05;
+    color: var(--text);
+    animation: fadeUp 0.6s 0.1s ease both;
+    margin-bottom: 1rem;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-sub {
+    font-size: 1rem; color: var(--dim); max-width: 520px;
+    animation: fadeUp 0.6s 0.2s ease both; margin-bottom: 2.5rem;
+    font-weight: 300; letter-spacing: 0.01em;
+  }
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    animation: fadeUp 0.6s 0.3s ease both; margin-bottom: 2rem;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.5rem 1rem; border-radius: 2px;
+    font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--dim);
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
+  .hero-author {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--muted); letter-spacing: 0.1em;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .hero-author span { color: var(--gold); }
+  .sec-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .sec-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--accent); opacity: 0.4; }
+  .sec-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .sec-desc { color: var(--dim); max-width: 600px; margin-bottom: 3rem; font-size: 0.95rem; }
+  .chapter-slide {
+    background:
+      radial-gradient(ellipse 50% 80% at 80% 50%, rgba(0,212,255,0.06) 0%, transparent 60%),
+      var(--bg);
+    justify-content: center; align-items: flex-start; text-align: left;
+  }
+  .chapter-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--accent); letter-spacing: 0.2em; margin-bottom: 1.5rem;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.25);
+    display: inline-block; padding: 0.3rem 0.8rem;
+  }
+  .chapter-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem); font-weight: 800;
+    line-height: 1; margin-bottom: 1.5rem; color: var(--text);
+  }
+  .chapter-desc { color: var(--dim); max-width: 500px; font-size: 1rem; line-height: 1.7; }
+  .overview-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px; background: var(--border); margin-bottom: 2rem;
+  }
+  .ov-card { background: var(--surface); padding: 2rem; position: relative; overflow: hidden; }
+  .ov-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%; background: var(--accent); opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ov-card:hover::before { opacity: 1; }
+  .ov-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 2rem;
+    font-weight: 700; color: rgba(0,212,255,0.2); margin-bottom: 0.75rem; display: block;
+  }
+  .ov-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .ov-card p { font-size: 0.83rem; color: var(--dim); line-height: 1.6; }
+  .badges-row { display: flex; flex-wrap: wrap; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    padding: 0.3rem 0.75rem; background: var(--surface2);
+    border: 1px solid var(--border); color: var(--dim); letter-spacing: 0.08em;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem; }
+  @media(max-width:760px){ .two-col { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); padding: 2rem; position: relative; }
+  .card-header { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text); padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .item-row { margin-bottom: 1.25rem; padding-left: 1rem; border-left: 2px solid var(--border); }
+  .item-row:last-child { margin-bottom: 0; }
+  .item-row h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--text); }
+  .item-row p { font-size: 0.78rem; color: var(--dim); line-height: 1.6; }
+  .item-row.accent { border-left-color: var(--accent); }
+  .item-row.green { border-left-color: var(--accent2); }
+  .deps-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .dep-group h5 { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 0.5rem; }
+  .dep-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .dep-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.25rem 0.6rem; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); color: var(--accent); }
+  .dep-tag.opt { background: rgba(57,255,20,0.06); border-color: rgba(57,255,20,0.2); color: var(--accent2); }
+  .pipeline { display: flex; align-items: stretch; gap: 0; overflow-x: auto; margin-bottom: 2rem; }
+  .pipe-stage { flex: 1; min-width: 160px; background: var(--surface); border: 1px solid var(--border); padding: 1.5rem 1.25rem; position: relative; }
+  .pipe-stage + .pipe-stage { border-left: none; }
+  .pipe-arrow { position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-left: 14px solid var(--accent); z-index: 2; }
+  .pipe-stage:last-child .pipe-arrow { display: none; }
+  .pipe-icon { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; margin-bottom: 0.5rem; color: var(--accent); }
+  .pipe-title { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text); }
+  .pipe-item { font-size: 0.72rem; color: var(--dim); margin-bottom: 0.3rem; padding-left: 0.75rem; position: relative; }
+  .pipe-item::before { content: '\203A'; position: absolute; left: 0; color: var(--accent); }
+  .dual-layer { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: var(--border); margin-bottom: 2rem; }
+  .layer-card { background: var(--surface2); padding: 1.75rem; }
+  .layer-title { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 1rem; text-transform: uppercase; }
+  .layer-item { font-size: 0.8rem; color: var(--dim); margin-bottom: 0.5rem; padding: 0.4rem 0.75rem; background: rgba(255,255,255,0.02); border-left: 2px solid var(--border); }
+  .layer-item strong { color: var(--text); }
+  .algo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5px; background: var(--border); margin-bottom: 2rem; }
+  .algo-card { background: var(--surface); padding: 2rem; position: relative; overflow: hidden; }
+  .algo-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
+  .algo-card:hover::after { opacity: 1; }
+  .algo-type { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .algo-name { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .weight-badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.2rem 0.6rem; background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.3); color: var(--gold); margin-bottom: 1rem; }
+  .algo-card p { font-size: 0.8rem; color: var(--dim); line-height: 1.7; margin-bottom: 0.75rem; }
+  .code-snippet { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border); padding: 0.6rem 0.75rem; color: var(--accent2); overflow-x: auto; white-space: nowrap; }
+  .key-fields { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .kf { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; padding: 0.2rem 0.5rem; background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.15); color: var(--accent); }
+  .criteria-list { margin: 0.5rem 0 0.75rem; padding: 0; list-style: none; }
+  .criteria-list li { font-size: 0.78rem; color: var(--dim); padding: 0.25rem 0 0.25rem 1rem; position: relative; }
+  .criteria-list li::before { content: '\2022'; position: absolute; left: 0; color: var(--accent); }
+  .ml-card { background: var(--surface); border: 1px solid var(--border); padding: 2rem; margin-bottom: 1.5rem; }
+  .ml-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+  .ml-type { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; }
+  .ml-name { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; }
+  .config-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .config-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.3rem 0.75rem; background: var(--surface2); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; }
+  .config-pill .val { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+  .config-pill .lbl { color: var(--muted); font-size: 0.6rem; }
+  .feature-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .feat { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.3rem 0.75rem; background: rgba(57,255,20,0.05); border: 1px solid rgba(57,255,20,0.2); color: var(--accent2); }
+  .pyod-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); margin-bottom: 1rem; }
+  .pyod-box { background: var(--surface2); padding: 1rem; text-align: center; }
+  .pyod-box .abbr { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .pyod-box .full { font-size: 0.7rem; color: var(--muted); }
+  .benefit-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+  .benefit-item { background: var(--surface2); padding: 0.75rem 1rem; border-left: 2px solid var(--accent2); }
+  .benefit-item h5 { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .benefit-item p { font-size: 0.72rem; color: var(--dim); }
+  .risk-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; margin-bottom: 2rem; }
+  @media(max-width:760px){ .risk-layout { grid-template-columns: 1fr; } }
+  .score-bar { margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem; }
+  .score-label { font-size: 0.78rem; min-width: 170px; color: var(--dim); }
+  .score-label strong { color: var(--text); }
+  .score-track { flex: 1; height: 6px; background: var(--border); position: relative; overflow: hidden; }
+  .score-fill { height: 100%; background: var(--accent); transition: width 0.8s ease; }
+  .score-pts { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--gold); min-width: 40px; text-align: right; }
+  .risk-class { margin-bottom: 1rem; padding: 1.25rem 1.5rem; background: var(--surface); border-left: 4px solid; }
+  .risk-class.high { border-color: var(--high); }
+  .risk-class.med { border-color: var(--med); }
+  .risk-class.low { border-color: var(--low); }
+  .rc-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+  .rc-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.75rem; letter-spacing: 0.1em; }
+  .rc-badge.high { background: rgba(255,71,87,0.15); color: var(--high); }
+  .rc-badge.med { background: rgba(255,165,2,0.15); color: var(--med); }
+  .rc-badge.low { background: rgba(57,255,20,0.1); color: var(--low); }
+  .rc-thresh { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--dim); }
+  .risk-class p { font-size: 0.78rem; color: var(--dim); line-height: 1.6; }
+  .output-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5px; background: var(--border); margin-bottom: 2rem; }
+  .out-card { background: var(--surface); padding: 1.75rem; }
+  .out-card-icon { font-size: 1.5rem; margin-bottom: 0.75rem; color: var(--accent); }
+  .out-card h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .out-card .type { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 0.75rem; text-transform: uppercase; }
+  .out-card ul { list-style: none; }
+  .out-card li { font-size: 0.77rem; color: var(--dim); padding: 0.25rem 0 0.25rem 1rem; position: relative; }
+  .out-card li::before { content: '\203A'; position: absolute; left: 0; color: var(--accent); }
+  .out-path { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border); padding: 0.6rem 1rem; color: var(--accent2); margin-top: 1rem; }
+  .take-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5px; background: var(--border); margin-bottom: 2rem; }
+  @media(max-width:640px){ .take-grid { grid-template-columns: 1fr; } }
+  .take-card { background: var(--surface); padding: 2rem; }
+  .take-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+  .take-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .take-card p { font-size: 0.82rem; color: var(--dim); line-height: 1.7; }
+  .footer-badges { display: flex; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .fb { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.35rem 0.85rem; background: rgba(57,255,20,0.07); border: 1px solid rgba(57,255,20,0.25); color: var(--accent2); }
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 2rem 4rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+  footer strong { color: var(--accent); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-brand">◈ Fraud Analytics Pipeline</span>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#algorithms">Algorithms</a></li>
+    <li><a href="#risk">Risk</a></li>
+    <li><a href="#output">Output</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">Offline-First Architecture</div>
+    <h1 class="hero-title">Petty Cash Fraud<br><span>Analytics Pipeline</span></h1>
+    <p class="hero-sub">Multi-Algorithm Detection System for Air-Gapped Environments</p>
+    <div class="hero-pills">
+      <div class="pill"><span class="dot"></span>7+ Detection Algorithms</div>
+      <div class="pill"><span class="dot"></span>Zero External Dependencies</div>
+      <div class="pill"><span class="dot"></span>Intelligent Risk Scoring</div>
+    </div>
+    <div class="hero-author">Designed & Developed by <span>Srinathsai.D</span></div>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="container fade-in">
+    <div class="sec-label">Presentation Overview</div>
+    <h2 class="sec-title">Contents</h2>
+    <p class="sec-desc">A comprehensive walkthrough of the fraud detection pipeline, from architecture to reporting.</p>
+    <div class="overview-grid">
+      <div class="ov-card"><span class="ov-num">01</span><h3>System Overview</h3><p>Architecture, design principles, and the dual-layer detection approach combining statistical rules with machine learning algorithms.</p></div>
+      <div class="ov-card"><span class="ov-num">02</span><h3>Detection Algorithms</h3><p>Comprehensive breakdown of rule-based statistical detection and ML-based anomaly detection using Isolation Forest and PyOD.</p></div>
+      <div class="ov-card"><span class="ov-num">03</span><h3>Risk Assessment</h3><p>Weighted scoring framework that translates detection flags into actionable HIGH/MEDIUM/LOW risk classifications for investigation prioritization.</p></div>
+      <div class="ov-card"><span class="ov-num">04</span><h3>Offline Reporting</h3><p>Automated generation of audit-ready documentation including Excel exports, interactive HTML visualizations, and SHAP model explanations.</p></div>
+    </div>
+    <div class="badges-row">
+      <div class="badge">Python 3.7+ Compatible</div>
+      <div class="badge">Graceful Library Fallback</div>
+      <div class="badge">Air-Gap Ready</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter-slide">
+  <div class="container fade-in">
+    <div class="chapter-num">CHAPTER 01</div>
+    <h2 class="chapter-title">System<br>Overview</h2>
+    <p class="chapter-desc">Understanding the fraud detection pipeline architecture and design principles for offline operation.</p>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="container fade-in">
+    <div class="sec-label">System Overview</div>
+    <h2 class="sec-title">Problem Statement &amp; Solution Approach</h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">Key Challenges</div>
+        <div class="item-row accent"><h4>Data Quality &amp; Consistency</h4><p>Petty cash data often contains inconsistent formats, missing values, and varying column naming conventions across different organizational units.</p></div>
+        <div class="item-row accent"><h4>Offline Operation Requirements</h4><p>Many financial institutions operate in air-gapped environments where internet access is prohibited, preventing use of cloud-based fraud detection services.</p></div>
+        <div class="item-row accent"><h4>Diverse Fraud Patterns</h4><p>Fraudulent activities manifest in multiple forms: duplicate submissions, inflated amounts, missing documentation, and unusual spending patterns.</p></div>
+        <div class="item-row accent"><h4>Library Dependency Complexity</h4><p>Advanced ML libraries often have complex dependency chains that conflict with enterprise security policies or are unavailable in restricted environments.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-header">Solution Strategy</div>
+        <div class="item-row green"><h4>Multi-Algorithm Detection</h4><p>Combines 7+ detection methods including statistical rules (IQR, duplicates), fuzzy matching (Levenshtein similarity), and ML algorithms (Isolation Forest, PyOD ensemble).</p></div>
+        <div class="item-row green"><h4>Graceful Library Fallback</h4><p>Implements <code style="color:var(--accent2);font-family:'JetBrains Mono',monospace;font-size:0.8em">try_import()</code> wrapper that detects available libraries at runtime. Core functionality works with only pandas/numpy.</p></div>
+        <div class="item-row green"><h4>Embedded Resource Architecture</h4><p>All HTML reports use inline CSS/JS with disabled navigation bars and CDN calls. Plotly visualizations bundle the 3MB library directly into output files.</p></div>
+        <div class="item-row green"><h4>Intelligent Column Mapping</h4><p>Auto-detects column names using <code style="color:var(--accent2);font-family:'JetBrains Mono',monospace;font-size:0.8em">find_col()</code> function with fuzzy matching for variations like "Amount", "Expense Amount", "INR".</p></div>
+        <div class="deps-row">
+          <div class="dep-group"><h5>Core Dependencies</h5><div class="dep-tags"><span class="dep-tag">pandas</span><span class="dep-tag">numpy</span><span class="dep-tag">openpyxl</span></div></div>
+          <div class="dep-group"><h5>Optional Libraries</h5><div class="dep-tags"><span class="dep-tag opt">scikit-learn</span><span class="dep-tag opt">PyOD</span><span class="dep-tag opt">spaCy</span><span class="dep-tag opt">+5 more</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="container fade-in">
+    <div class="sec-label">System Architecture</div>
+    <h2 class="sec-title">Pipeline Architecture &amp; Data Flow</h2>
+    <p class="sec-desc">End-to-end data processing from raw input to audit-ready output.</p>
+    <div class="pipeline">
+      <div class="pipe-stage"><div class="pipe-icon">📥</div><div class="pipe-title">Input Layer</div><div class="pipe-item">Auto-detects petty.xlsx in script directory</div><div class="pipe-item">Reads PETTY_REPORT sheet</div><div class="pipe-item">Fuzzy column name mapping</div><div class="pipe-arrow"></div></div>
+      <div class="pipe-stage"><div class="pipe-icon">🧹</div><div class="pipe-title">Data Cleaning</div><div class="pipe-item">Date parsing with dayfirst=True</div><div class="pipe-item">Numeric amount conversion</div><div class="pipe-item">Feature engineering: _expense_day, _amount_log</div><div class="pipe-arrow"></div></div>
+      <div class="pipe-stage"><div class="pipe-icon">🔍</div><div class="pipe-title">Detection Engine</div><div class="pipe-item">Rule-based: IQR, duplicates, fuzzy</div><div class="pipe-item">ML-based: Isolation Forest, PyOD</div><div class="pipe-item">Consensus voting across methods</div><div class="pipe-arrow"></div></div>
+      <div class="pipe-stage"><div class="pipe-icon">📊</div><div class="pipe-title">Risk Scoring</div><div class="pipe-item">Weighted flag aggregation</div><div class="pipe-item">Threshold-based classification</div><div class="pipe-item">Priority sorting by score</div><div class="pipe-arrow"></div></div>
+      <div class="pipe-stage"><div class="pipe-icon">📤</div><div class="pipe-title">Output Generation</div><div class="pipe-item">Excel: Suspicious + All Data</div><div class="pipe-item">CSV: Integration ready</div><div class="pipe-item">HTML: Interactive viz + SHAP</div></div>
+    </div>
+    <div class="dual-layer">
+      <div class="layer-card"><div class="layer-title">Rule-Based Layer</div><div class="layer-item"><strong>IQR Outliers:</strong> Statistical anomalies per store</div><div class="layer-item"><strong>Exact Duplicates:</strong> Same store/emp/day/amt</div><div class="layer-item"><strong>Fuzzy Duplicates:</strong> Levenshtein ≥90% similarity</div><div class="layer-item"><strong>High Frequency:</strong> >3 claims same day</div><div class="layer-item"><strong>Missing Docs:</strong> High amt + no bill/approval</div></div>
+      <div class="layer-card"><div class="layer-title">ML-Based Layer</div><div class="layer-item"><strong>Isolation Forest:</strong> sklearn ensemble method</div><div class="layer-item"><strong>PyOD Ensemble:</strong> HBOS + LOF + COPOD</div><div class="layer-item"><strong>Consensus Voting:</strong> Majority outlier flag</div><div class="layer-item"><strong>Feature Space:</strong> Amount, day, store encoded</div><div class="layer-item"><strong>Contamination:</strong> 3% expected anomaly rate</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter-slide">
+  <div class="container fade-in">
+    <div class="chapter-num">CHAPTER 02</div>
+    <h2 class="chapter-title">Detection<br>Algorithms</h2>
+    <p class="chapter-desc">Multi-layered fraud detection combining statistical rules and machine learning for comprehensive coverage.</p>
+  </div>
+</section>
+
+<section id="algorithms">
+  <div class="container fade-in">
+    <div class="sec-label">Detection Algorithms</div>
+    <h2 class="sec-title">Rule-Based Detection Layer</h2>
+    <div class="algo-grid">
+      <div class="algo-card"><div class="algo-type">Statistical Anomaly</div><div class="algo-name">IQR Outlier Detection</div><div class="weight-badge">Weight: 3 pts</div><p>Uses Interquartile Range (IQR) to identify amounts outside normal bounds. Calculates Q1, Q3 per store group.</p><p style="font-size:0.78rem;color:var(--dim);margin-bottom:0.5rem;">Threshold: Upper = Q3 + 1.5×IQR | Lower = Q1 − 1.5×IQR</p><div class="code-snippet">df.groupby(store_col)[amount_col].transform(iqr_flag)</div></div>
+      <div class="algo-card"><div class="algo-type">Identical Transactions</div><div class="algo-name">Exact Duplicates</div><div class="weight-badge">Weight: 2 pts</div><p>Flags rows with identical combinations of store code, employee name, expense date, and amount.</p><div class="key-fields"><span class="kf">store_col</span><span class="kf">employee_col</span><span class="kf">_expense_day</span><span class="kf">amount_col</span></div><div class="code-snippet">df.duplicated(subset=cols, keep=False)</div></div>
+      <div class="algo-card"><div class="algo-type">Similar Descriptions</div><div class="algo-name">Fuzzy Duplicates</div><div class="weight-badge">Weight: 2 pts</div><p>Uses Levenshtein distance ratio (or difflib fallback) to compare expense descriptions within same store/day.</p><ul class="criteria-list"><li>Amount tolerance: ≤2% diff</li><li>Description similarity: ≥90%</li><li>Same store &amp; day</li></ul><div class="code-snippet">str_similarity(a_desc, b_desc) >= 0.90</div></div>
+      <div class="algo-card"><div class="algo-type">Behavioral Flags</div><div class="algo-name">High-Frequency &amp; Missing Docs</div><div class="weight-badge">Weight: 2–4 pts</div><ul class="criteria-list"><li><strong style="color:var(--text)">High Freq:</strong> >3 claims/day/employee — 2 pts</li><li><strong style="color:var(--text)">No Bill:</strong> ≥₹5K + missing attachment — 4 pts</li><li><strong style="color:var(--text)">No Approval:</strong> ≥₹5K + not approved — 4 pts</li></ul></div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="container fade-in">
+    <div class="sec-label">Detection Algorithms</div>
+    <h2 class="sec-title">Machine Learning Detection Layer</h2>
+    <div class="ml-card">
+      <div class="ml-header">
+        <div class="ml-title-group"><div class="ml-type">sklearn Ensemble Method</div><div class="ml-name">Isolation Forest</div></div>
+        <div class="config-pills"><div class="config-pill"><span class="val">3%</span><span class="lbl">Contamination</span></div><div class="config-pill"><span class="val">42</span><span class="lbl">Random State</span></div><div class="config-pill"><span class="val" style="color:var(--gold)">3 pts</span><span class="lbl">Weight</span></div></div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--dim);margin-bottom:1rem;line-height:1.7">Isolates anomalies by randomly selecting features and split values. Anomalies require fewer splits to isolate, creating shorter paths in the tree structure.</p>
+      <div style="margin-bottom:0.75rem;font-size:0.78rem;color:var(--dim)">Feature Engineering:</div>
+      <div class="feature-grid"><span class="feat">_amount_log (log-transformed amount)</span><span class="feat">_day_of_month (temporal pattern)</span><span class="feat">_store_label (categorical encoding)</span></div>
+      <div class="code-snippet">iso = IsolationForest(contamination=0.03, random_state=42)<br>iso.fit(X)<br>df["IF_anomaly"] = (iso.predict(X) == -1).astype(int)</div>
+    </div>
+    <div class="ml-card">
+      <div class="ml-header">
+        <div class="ml-title-group"><div class="ml-type">Python Outlier Detection</div><div class="ml-name">PyOD Ensemble</div></div>
+        <div class="config-pills"><div class="config-pill"><span class="val">≥2/3</span><span class="lbl">Consensus</span></div><div class="config-pill"><span class="val" style="color:var(--gold)">3 pts</span><span class="lbl">Weight</span></div></div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--dim);margin-bottom:1.25rem;line-height:1.7">Combines three complementary outlier detection algorithms. A row is flagged as anomalous if majority (≥2/3) of algorithms agree.</p>
+      <div class="pyod-trio"><div class="pyod-box"><div class="abbr">HBOS</div><div class="full">Histogram-Based</div></div><div class="pyod-box"><div class="abbr">LOF</div><div class="full">Local Outlier Factor</div></div><div class="pyod-box"><div class="abbr">COPOD</div><div class="full">Copula-Based</div></div></div>
+      <div class="code-snippet" style="margin-bottom:1rem">df["PyOD_consensus"] = (df[pyod_cols].sum(axis=1) >= len(pyod_cols)/2).astype(int)</div>
+      <div class="benefit-list"><div class="benefit-item"><h5>Reduced False Positives</h5><p>Consensus voting filters noise across algorithms</p></div><div class="benefit-item"><h5>Complementary Strengths</h5><p>Each algorithm captures different anomaly types</p></div><div class="benefit-item"><h5>Robustness</h5><p>Functions even if some libraries fail to import</p></div><div class="benefit-item"><h5>Scalability</h5><p>Modular design allows easy algorithm addition</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter-slide">
+  <div class="container fade-in">
+    <div class="chapter-num">CHAPTER 03</div>
+    <h2 class="chapter-title">Risk<br>Assessment</h2>
+    <p class="chapter-desc">Intelligent scoring and classification system for prioritizing investigations efficiently.</p>
+  </div>
+</section>
+
+<section id="risk">
+  <div class="container fade-in">
+    <div class="sec-label">Risk Assessment</div>
+    <h2 class="sec-title">Risk Scoring &amp; Classification Framework</h2>
+    <div class="risk-layout">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;color:var(--muted);margin-bottom:1.25rem;text-transform:uppercase">Weighted Scoring System</div>
+        <div class="score-bar"><span class="score-label"><strong>HighAmt_NoBill</strong></span><div class="score-track"><div class="score-fill" style="width:100%;background:var(--high)"></div></div><span class="score-pts">4 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>HighAmt_NoApproval</strong></span><div class="score-track"><div class="score-fill" style="width:100%;background:var(--high)"></div></div><span class="score-pts">4 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>Outlier_IQR</strong></span><div class="score-track"><div class="score-fill" style="width:75%;background:var(--med)"></div></div><span class="score-pts">3 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>IF_anomaly</strong></span><div class="score-track"><div class="score-fill" style="width:75%;background:var(--med)"></div></div><span class="score-pts">3 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>Duplicate_Exact</strong></span><div class="score-track"><div class="score-fill" style="width:50%;background:var(--accent)"></div></div><span class="score-pts">2 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>Duplicate_Fuzzy</strong></span><div class="score-track"><div class="score-fill" style="width:50%;background:var(--accent)"></div></div><span class="score-pts">2 pts</span></div>
+        <div class="score-bar"><span class="score-label"><strong>High_Freq_SameDay</strong></span><div class="score-track"><div class="score-fill" style="width:50%;background:var(--accent)"></div></div><span class="score-pts">2 pts</span></div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;color:var(--muted);margin-bottom:1.25rem;text-transform:uppercase">Risk Classification Thresholds</div>
+        <div class="risk-class high"><div class="rc-header"><span class="rc-badge high">HIGH RISK</span><span class="rc-thresh">≥8 pts</span></div><p>Immediate investigation required. Typically indicates multiple concurrent fraud indicators.</p></div>
+        <div class="risk-class med"><div class="rc-header"><span class="rc-badge med">MEDIUM RISK</span><span class="rc-thresh">4–7 pts</span></div><p>Review recommended within 48 hours. Single serious flag or combination of minor indicators.</p></div>
+        <div class="risk-class low"><div class="rc-header"><span class="rc-badge low">LOW RISK</span><span class="rc-thresh">&lt;4 pts</span></div><p>Standard processing. No immediate action required. Included in routine periodic audits.</p></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);padding:1.5rem;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.75rem;text-transform:uppercase">Implementation Logic</div>
+      <div class="code-snippet" style="white-space:pre;overflow-x:auto">df["risk_score"] = (df["Outlier_IQR"] * 3 + df["Duplicate_Exact"] * 2 + ...).fillna(0)
+def risk_label(score):
+    if score >= 8: return "HIGH"
+    if score >= 4: return "MEDIUM"
+    return "LOW"
+suspicious_mask = (df["Risk_Level"] == "HIGH") | (df["IF_anomaly"]==1)</div>
+    </div>
+  </div>
+</section>
+<section id="output">
+  <div class="container fade-in">
+    <div class="sec-label">Output Generation</div>
+    <h2 class="sec-title">Offline Reporting &amp; Documentation</h2>
+    <div class="output-grid">
+      <div class="out-card"><div class="out-card-icon">📊</div><h3>Excel Output</h3><div class="type">Structured Data Export</div><ul><li><strong>Suspicious_Rows Sheet</strong> — HIGH risk transactions + ML-flagged, sorted by risk_score</li><li><strong>All_Data Sheet</strong> — Complete dataset with all detection flags and risk scores</li></ul></div>
+      <div class="out-card"><div class="out-card-icon">📁</div><h3>CSV Exports</h3><div class="type">Integration Ready</div><ul><li>suspicious.csv for downstream systems</li><li>data_with_tokens.csv (NLP processed)</li></ul></div>
+      <div class="out-card"><div class="out-card-icon">📈</div><h3>YData Profiling</h3><div class="type">Automated EDA Report</div><ul><li>inline: True — Embeds all assets</li><li>navbar_show: False — No external links</li><li>assets_prefix: None — No CDN calls</li><li>Data quality, correlation, distribution analysis</li></ul></div>
+      <div class="out-card"><div class="out-card-icon">📉</div><h3>Plotly Visualizations</h3><div class="type">Interactive Charts</div><ul><li>Risk vs Amount scatter plot</li><li>Amount distribution histogram</li><li>include_plotlyjs=True (bundled 3MB)</li></ul></div>
+      <div class="out-card"><div class="out-card-icon">🔤</div><h3>SpaCy NLP</h3><div class="type">Text Analysis</div><ul><li>Lemmatization (base word forms)</li><li>Stop word removal</li><li>Alpha-only filtering</li><li>Offline model wheel support</li></ul></div>
+      <div class="out-card"><div class="out-card-icon">🧠</div><h3>SHAP Explanations</h3><div class="type">Model Interpretability</div><ul><li>Explains why rows flagged as anomalies</li><li>Proxy model: XGBoost/LightGBM</li><li>Beeswarm plot saved as PNG</li></ul></div>
+    </div>
+    <div class="out-path">Output Structure: petty_output/ › petty_csv_advanced/ › petty_reports/ — All reports are audit-ready with embedded assets</div>
+  </div>
+</section>
+
+<section>
+  <div class="container fade-in">
+    <div class="sec-label">Key Takeaways</div>
+    <h2 class="sec-title">Comprehensive Fraud Detection<br>for Air-Gapped Environments</h2>
+    <div class="take-grid">
+      <div class="take-card"><div class="take-icon">🔬</div><h3>Multi-Layer Detection</h3><p>Combines 7+ algorithms across statistical rules and ML ensemble methods. Dual-layer approach maximizes fraud pattern coverage while minimizing false positives through consensus voting.</p></div>
+      <div class="take-card"><div class="take-icon">🔒</div><h3>Offline-First Architecture</h3><p>Maintains full functionality without internet. All resources embedded, no CDN dependencies, graceful library fallback ensures operation in restricted environments with only pandas/numpy as core requirements.</p></div>
+      <div class="take-card"><div class="take-icon">🎯</div><h3>Intelligent Risk Prioritization</h3><p>Weighted scoring framework translates detection flags into actionable HIGH/MEDIUM/LOW classifications. Investigators can focus on highest-risk transactions first, optimizing limited audit resources.</p></div>
+      <div class="take-card"><div class="take-icon">📋</div><h3>Audit-Ready Documentation</h3><p>Automated generation of Excel exports, interactive HTML visualizations, and SHAP explanations. All reports are self-contained with embedded assets, suitable for regulatory compliance and forensic analysis.</p></div>
+    </div>
+    <div class="footer-badges">
+      <span class="fb">Python 3.7+ Compatible</span>
+      <span class="fb">Graceful Degradation</span>
+      <span class="fb">Air-Gap Ready</span>
+      <span class="fb">Implementation Ready</span>
+      <span class="fb">Production Tested</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Petty Cash Fraud Analytics Pipeline — <strong>Designed &amp; Developed by Srinathsai.D</strong></p>
+  <p style="margin-top:0.5rem;opacity:0.5">Multi-Algorithm Detection System for Air-Gapped Environments</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
+  });
+</script>
+</body>
+</html>

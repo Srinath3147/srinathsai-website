@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Negative Stock Analysis Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #030712;
+  --surface:  #111827;
+  --surface2: #1f2937;
+  --card:     #0b1121;
+  --border:   #1f2937;
+  --border2:  #374151;
+  --accent:   #f43f5e;
+  --accent2:  #fb923c;
+  --blue:     #3b82f6;
+  --text:     #f9fafb;
+  --dim:      #9ca3af;
+  --muted:    #6b7280;
+  --grid-gap: 2px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2); border-radius: 3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;
+  background:rgba(3, 7, 18, 0.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Space Mono',monospace;
+  font-size:0.8rem;letter-spacing:0.1em;
+  color:var(--text);text-transform:uppercase;
+  display:flex;align-items:center;gap:0.75rem;
+  font-weight: 700;
+}
+.nav-logo::before{content:'📦';font-size:1.1rem}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.1em;
+  color:var(--dim);text-decoration:none;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--accent)}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* SECTION BASE */
+section{
+  padding:8rem 3rem 6rem;
+  border-bottom:1px solid var(--border);
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.wrap{max-width:1100px;margin:0 auto;width:100%}
+
+/* TYPOGRAPHY & TAGS */
+.tag{
+  font-family:'Space Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--accent);
+  display:inline-flex;align-items:center;gap:0.75rem;
+  margin-bottom:1rem;
+}
+.tag::before{content:'';display:block;width:24px;height:2px;background:var(--accent)}
+h2.title{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:800;line-height:1.1;
+  margin-bottom:1rem;
+}
+h2.title span{color:var(--accent)}
+.subtitle{
+  font-size:1.05rem;color:var(--dim);
+  max-width:650px;margin-bottom:3rem;font-weight:300;line-height:1.7;
+}
+
+/* ANIMATIONS */
+.fi{opacity:0;transform:translateY(30px);transition:opacity .6s cubic-bezier(0.2, 0.8, 0.2, 1), transform .6s cubic-bezier(0.2, 0.8, 0.2, 1)}
+.fi.on{opacity:1;transform:translateY(0)}
+.fi-d1{transition-delay:.1s}
+.fi-d2{transition-delay:.2s}
+.fi-d3{transition-delay:.3s}
+
+/* ════ HERO ════ */
+#hero{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(244, 63, 94, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(251, 146, 60, 0.05) 0%, transparent 50%),
+    var(--bg);
+  justify-content:center;
+  border-bottom:1px solid var(--border);
+}
+.hero-badge{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--accent2);
+  background:rgba(251, 146, 60, 0.1);border:1px solid rgba(251, 146, 60, 0.3);
+  display:inline-block;padding:.4rem 1rem;margin-bottom:2rem;
+  border-radius: 4px;
+}
+.hero-title{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(3.5rem,8vw,6.5rem);font-weight:800;line-height:1;
+  margin-bottom:1.5rem; letter-spacing: -0.02em;
+}
+.hero-title .hl{color:var(--accent)}
+.hero-desc{
+  font-size:1.1rem;color:var(--dim);max-width:650px;
+  font-weight:300;margin-bottom:3rem;line-height:1.8;
+}
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:1rem;
+}
+.h-stat{
+  background: rgba(17, 24, 39, 0.6);
+  border: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  border-radius: 8px;
+  display: flex; flex-direction: column; gap: 0.3rem;
+  border-left: 3px solid var(--accent);
+}
+.h-stat .s-val{font-family: 'Space Mono', monospace; font-size: 1.8rem; color: var(--text); font-weight: 700;}
+.h-stat .s-lbl{font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em;}
+
+/* ════ CHALLENGE ════ */
+.challenge-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.cb-indicator {
+  position: absolute; top:0; left:0; width: 6px; height: 100%;
+  background: linear-gradient(to bottom, var(--accent), var(--accent2));
+}
+.cb-content h3 { font-size: 1.5rem; margin-bottom: 1.5rem; font-weight: 600; }
+.cb-content p { color: var(--dim); font-size: 1.05rem; line-height: 1.7; max-width: 800px; margin-bottom: 2rem; }
+.cb-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+@media(max-width: 768px) { .cb-list { grid-template-columns: 1fr; } }
+.cb-item { background: var(--card); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border); }
+.cb-item h4 { font-family: 'Space Mono', monospace; color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem; }
+.cb-item p { font-size: 0.9rem; color: var(--dim); margin: 0; line-height: 1.5;}
+
+/* ════ METHODOLOGY ════ */
+.method-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;
+}
+@media(max-width: 800px) { .method-grid { grid-template-columns: 1fr; } }
+.m-card {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 2.5rem; border-radius: 12px;
+}
+.m-icon { font-size: 2.5rem; margin-bottom: 1.5rem; display: block; }
+.m-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
+.m-card p { color: var(--dim); font-size: 0.95rem; line-height: 1.6; }
+
+/* ════ FEATURES ════ */
+.feature-list {
+  display: flex; flex-direction: column; gap: 1.5rem;
+}
+.feat-row {
+  display: grid; grid-template-columns: 60px 1fr; gap: 1.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 2rem; border-radius: 12px; align-items: start;
+}
+@media(max-width: 600px) { .feat-row { grid-template-columns: 1fr; } }
+.f-num {
+  font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700;
+  color: var(--bg); background: var(--accent);
+  width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+.f-content h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+.f-content p { color: var(--dim); font-size: 0.95rem; line-height: 1.6; }
+
+/* ════ SECURITY ════ */
+.sec-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+}
+@media(max-width: 768px) { .sec-grid { grid-template-columns: 1fr; } }
+.sec-card {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 2rem; border-radius: 12px; text-align: center;
+}
+.sec-icon { font-size: 2rem; margin-bottom: 1rem; color: var(--blue); }
+.sec-card h4 { font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
+.sec-card p { font-size: 0.85rem; color: var(--dim); line-height: 1.5; }
+
+/* ════ IMPACT ════ */
+#impact {
+  min-height: 80vh;
+  background: radial-gradient(ellipse at center, rgba(244, 63, 94, 0.1), transparent 60%), var(--bg);
+  text-align: center;
+}
+.impact-main {
+  font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 800; font-family: 'Outfit', sans-serif;
+  color: var(--text); line-height: 1; margin-bottom: 0.5rem;
+}
+.impact-main span { color: var(--accent); }
+.impact-sub {
+  font-family: 'Space Mono', monospace; font-size: 1.1rem; letter-spacing: 0.1em;
+  color: var(--accent2); text-transform: uppercase; margin-bottom: 2.5rem; display: block;
+}
+.impact-stats {
+  display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; margin-top: 3rem;
+}
+.i-stat { text-align: center; }
+.i-val { font-family: 'Space Mono', monospace; font-size: 3rem; font-weight: 700; color: var(--accent); display: block; line-height: 1; margin-bottom: 0.5rem; }
+.i-lbl { font-size: 0.9rem; color: var(--dim); }
+
+/* FOOTER */
+footer{
+  background:var(--card);border-top:1px solid var(--border);
+  padding:2rem 3rem;text-align:center;
+}
+footer p{
+  font-family:'Space Mono',monospace;font-size:0.75rem;
+  letter-spacing:0.05em;color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Negative Stock Tool</span>
+  <ul class="nav-links">
+    <li><a href="#challenge">Overview</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="wrap">
+    <div class="fi">
+      <div class="hero-badge">Inventory Integrity Tool</div>
+      <h1 class="hero-title">Negative <span class="hl">Stock Analysis</span></h1>
+      <p class="hero-desc">A systematic warehouse data analyzer designed to identify negative stock balances. This critical tool serves as an early warning system for operational failures, data entry errors, and potential inventory theft.</p>
+      
+      <div class="hero-stats">
+        <div class="h-stat">
+          <span class="s-val">Daily</span>
+          <span class="s-lbl">Automated Detection</span>
+        </div>
+        <div class="h-stat">
+          <span class="s-val">180 Days</span>
+          <span class="s-lbl">Historical Traceback</span>
+        </div>
+        <div class="h-stat">
+          <span class="s-val">₹2.8Cr</span>
+          <span class="s-lbl">Discrepancies Identified</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="challenge">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">The Challenge</div>
+      <h2 class="title">Hidden <span>Inefficiencies</span></h2>
+      <p class="subtitle">Identifying manual bottlenecks within the analytics lifecycle to ensure inventory accuracy.</p>
+    </div>
+    
+    <div class="challenge-box fi fi-d1">
+      <div class="cb-indicator"></div>
+      <div class="cb-content">
+        <h3>Why Negative Stock Matters</h3>
+        <p>In a properly functioning warehouse, stock balances should never fall below zero. A negative balance is a mathematical impossibility in the physical world, indicating severe systemic issues in the digital ecosystem—from unrecorded receipts to unauthorized dispatches.</p>
+        <div class="cb-list">
+          <div class="cb-item">
+            <h4>Data Coverage</h4>
+            <p>Objective to increase automated data coverage to 100% across all distribution centers.</p>
+          </div>
+          <div class="cb-item">
+            <h4>Cycle Time</h4>
+            <p>Reduce the analytical cycle time to detect anomalies as they happen, not at month-end.</p>
+          </div>
+          <div class="cb-item">
+            <h4>Exception Accuracy</h4>
+            <p>Improve the accuracy of flagged exceptions to minimize false positives and wasted effort.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Tech Methodology</div>
+      <h2 class="title">Extraction & <span>Processing</span></h2>
+    </div>
+    
+    <div class="method-grid fi fi-d1">
+      <div class="m-card">
+        <span class="m-icon">🔌</span>
+        <h3>ERP Integration</h3>
+        <p>Direct, secure integration with core ERP systems via Python. This ensures seamless and secure data extraction without the risk of manual data tampering or intermediate file corruption.</p>
+      </div>
+      <div class="m-card">
+        <span class="m-icon">⚡</span>
+        <h3>Pandas Engine</h3>
+        <p>Processing millions of inventory movement records through highly optimized, Pandas-powered analytical scripts. Capable of handling massive datasets in seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Core Features</div>
+      <h2 class="title">Analytical <span>Highlights</span></h2>
+    </div>
+    
+    <div class="feature-list fi fi-d1">
+      <div class="feat-row">
+        <div class="f-num">01</div>
+        <div class="f-content">
+          <h3>Automated Detection</h3>
+          <p>Automated daily detection of negative stock balances across multiple warehouses, providing a centralized dashboard of critical exceptions.</p>
+        </div>
+      </div>
+      <div class="feat-row">
+        <div class="f-num">02</div>
+        <div class="f-content">
+          <h3>Root Cause Engine</h3>
+          <p>An intelligent tracing mechanism that works backward through inventory movements for up to 180 days to pinpoint the exact transaction that triggered the negative balance.</p>
+        </div>
+      </div>
+      <div class="feat-row">
+        <div class="f-num">03</div>
+        <div class="f-content">
+          <h3>Systemic Error Identification</h3>
+          <p>Reporting module that identifies systemic data entry errors, training gaps, and ERP synchronization issues that plague warehouse operations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Compliance</div>
+      <h2 class="title">Security & <span>Trust</span></h2>
+      <p class="subtitle">Handling sensitive inventory financial data requires uncompromising security.</p>
+    </div>
+    
+    <div class="sec-grid fi fi-d1">
+      <div class="sec-card">
+        <div class="sec-icon">📋</div>
+        <h4>Full Audit Trails</h4>
+        <p>Every analysis run is logged, creating an immutable history of execution.</p>
+      </div>
+      <div class="sec-card">
+        <div class="sec-icon">🔒</div>
+        <h4>SOC-2 Compliant</h4>
+        <p>Data handling protocols adhere to strict SOC-2 compliance standards.</p>
+      </div>
+      <div class="sec-card">
+        <div class="sec-icon">🔐</div>
+        <h4>Encrypted Storage</h4>
+        <p>All extracted data and result datasets are encrypted at rest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">The Results</div>
+      <h2 class="title">Final <span>Impact</span></h2>
+    </div>
+    
+    <div class="fi fi-d1" style="margin-top: 3rem;">
+      <div class="impact-main">₹<span>2.8</span>Cr</div>
+      <span class="impact-sub">Identified Discrepancies</span>
+      
+      <div class="impact-stats">
+        <div class="i-stat">
+          <span class="i-val">40%</span>
+          <span class="i-lbl">Reduction in Incidents</span>
+        </div>
+        <div class="i-stat">
+          <span class="i-val">100%</span>
+          <span class="i-lbl">Visibility Restored</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Negative Stock Analysis Tool &nbsp;·&nbsp; Designed &amp; Developed by Srinathsai.D</p>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fi').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

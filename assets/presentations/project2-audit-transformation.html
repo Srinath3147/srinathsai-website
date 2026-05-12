@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Audit Transformation — From Manual Excel to Power Query</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --ink: #f0ece3;
+      --surface: #111118;
+      --surface2: #18181f;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,160,50,0.2);
+      --amber: #ff9f1c;
+      --amber-glow: rgba(255,159,28,0.12);
+      --amber-mid: rgba(255,159,28,0.3);
+      --gold: #ffd166;
+      --coral: #ff6b35;
+      --green: #06d6a0;
+      --red: #ff4d6d;
+      --muted: #7a7a8c;
+      --text: #cbc8bf;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--amber-mid); }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600; font-size: .82rem; letter-spacing: .06em;
+      color: var(--amber);
+    }
+    .nav-links { display: flex; gap: 1.8rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .78rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--amber); }
+
+    /* SECTIONS */
+    section { padding: 7rem 2rem; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* LABELS & TITLES */
+    .tag {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--amber); background: var(--amber-glow);
+      border: 1px solid var(--amber-mid);
+      border-radius: 3px; padding: .3rem .75rem;
+      margin-bottom: 1.3rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900; line-height: 1.1;
+      color: var(--ink); margin-bottom: .8rem;
+    }
+    .section-title em { font-style: italic; color: var(--amber); }
+    .section-desc {
+      color: var(--muted); max-width: 580px; font-size: .96rem;
+      margin-bottom: 3.2rem;
+    }
+
+    /* ═══ HERO ═══ */
+    .hero {
+      min-height: 100vh; padding: 6rem 2rem 4rem;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero-bg-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,159,28,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,159,28,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+    }
+    .hero-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 55% 50% at 50% 45%, rgba(255,159,28,0.1) 0%, transparent 70%);
+    }
+    .hero-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 1.8rem;
+      animation: fadeUp .6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 9vw, 7rem);
+      font-weight: 900; line-height: .97; letter-spacing: -.02em;
+      color: var(--ink); position: relative;
+      animation: fadeUp .7s .1s ease both;
+    }
+    .hero h1 .line2 { color: var(--amber); font-style: italic; }
+    .hero-subtitle {
+      margin-top: 1.6rem; font-size: clamp(.95rem, 2vw, 1.15rem);
+      color: var(--muted); max-width: 520px;
+      animation: fadeUp .7s .2s ease both;
+    }
+    .hero-metrics {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;
+      margin-top: 3rem;
+      animation: fadeUp .7s .3s ease both;
+    }
+    .hero-metric {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 1rem 1.8rem; text-align: center;
+    }
+    .hm-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 900; color: var(--amber); line-height: 1;
+    }
+    .hm-label { font-size: .75rem; color: var(--muted); margin-top: .3rem; letter-spacing: .05em; }
+    .hero-credit {
+      margin-top: 3rem; font-size: .78rem; color: var(--muted);
+      animation: fadeUp .7s .5s ease both;
+    }
+    .hero-credit strong { color: var(--text); }
+    .hero-scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      animation: fadeUp .8s .8s ease both;
+    }
+    .scroll-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--amber);
+      animation: bounce 1.8s 1s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); opacity: .4; }
+      50% { transform: translateY(8px); opacity: 1; }
+    }
+    .scroll-txt { font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+    /* ═══ AGENDA ═══ */
+    #agenda { background: var(--surface); }
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .agenda-item {
+      background: var(--surface);
+      padding: 1.8rem 1.6rem;
+      transition: background .25s;
+    }
+    .agenda-item:hover { background: var(--surface2); }
+    .ag-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem; color: var(--amber); font-weight: 600;
+      letter-spacing: .1em; margin-bottom: .7rem;
+    }
+    .ag-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: .3rem;
+    }
+    .ag-sub { font-size: .82rem; color: var(--muted); }
+
+    /* ═══ CHALLENGE ═══ */
+    #challenge {}
+    .challenge-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+    .ch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.6rem;
+      transition: border-color .3s, transform .3s;
+      position: relative;
+    }
+    .ch-card:hover { border-color: var(--amber-mid); transform: translateY(-3px); }
+    .ch-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(to right, var(--amber), var(--coral));
+      border-radius: 0 0 10px 10px;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s;
+    }
+    .ch-card:hover::after { transform: scaleX(1); }
+    .ch-icon { font-size: 1.6rem; margin-bottom: .8rem; }
+    .ch-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: .45rem; }
+    .ch-text { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+    .critical-block {
+      margin-top: 2.5rem;
+      background: rgba(255,77,109,0.07);
+      border: 1px solid rgba(255,77,109,0.25);
+      border-left: 3px solid var(--red);
+      border-radius: 8px; padding: 1.2rem 1.6rem;
+      font-size: .88rem; color: var(--muted);
+    }
+    .critical-block strong { color: var(--red); }
+
+    /* ═══ PAIN POINTS ═══ */
+    #painpoints { background: var(--surface); }
+    .pp-main-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+    }
+    @media(max-width: 680px) { .pp-main-grid { grid-template-columns: 1fr; } }
+    .pp-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.5rem;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .pp-card-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .pp-title { font-family: 'Playfair Display', serif; font-size: .98rem; font-weight: 700; color: var(--ink); }
+    .pp-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem; font-weight: 600;
+      padding: .22rem .6rem; border-radius: 4px;
+      white-space: nowrap; flex-shrink: 0; margin-left: .5rem;
+    }
+    .badge-red { background: rgba(255,77,109,.1); color: var(--red); border: 1px solid rgba(255,77,109,.2); }
+    .badge-amber { background: var(--amber-glow); color: var(--amber); border: 1px solid var(--amber-mid); }
+    .pp-desc { color: var(--muted); font-size: .83rem; line-height: 1.55; }
+
+    /* ═══ SOLUTION ═══ */
+    #solution {}
+    .sol-features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.3rem;
+    }
+    .sol-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .sol-card:hover { border-color: var(--amber-mid); transform: translateY(-3px); }
+    .sol-icon { font-size: 1.8rem; margin-bottom: .9rem; }
+    .sol-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: .45rem; }
+    .sol-desc { color: var(--muted); font-size: .86rem; line-height: 1.6; }
+    .sol-highlight {
+      margin-top: 2.5rem;
+      background: linear-gradient(135deg, var(--amber-glow), rgba(255,107,53,0.07));
+      border: 1px solid var(--border2);
+      border-radius: 12px; padding: 1.8rem 2.2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.5rem; flex-wrap: wrap;
+    }
+    .sol-big {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem; font-weight: 900;
+      color: var(--amber); line-height: 1;
+    }
+    .sol-big-label { font-size: .82rem; color: var(--muted); margin-top: .3rem; }
+    .sol-highlight p { color: var(--muted); font-size: .9rem; max-width: 520px; }
+
+    /* ═══ ARCHITECTURE ═══ */
+    #architecture { background: var(--surface); }
+    .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    @media(max-width: 720px) { .arch-grid { grid-template-columns: 1fr; } }
+    .arch-steps { display: flex; flex-direction: column; gap: 0; }
+    .arch-step {
+      display: grid; grid-template-columns: 60px 1fr;
+      gap: 1rem; align-items: stretch;
+    }
+    .arch-left { display: flex; flex-direction: column; align-items: center; }
+    .arch-num {
+      width: 40px; height: 40px;
+      background: var(--amber); color: var(--bg);
+      border-radius: 50%;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600; font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .arch-vline {
+      flex: 1; width: 2px;
+      background: linear-gradient(to bottom, var(--amber-mid), var(--border));
+      margin: 6px auto;
+    }
+    .arch-step:last-child .arch-vline { display: none; }
+    .arch-content { padding-bottom: 2rem; }
+    .arch-step-title { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--ink); font-size: .98rem; margin-bottom: .3rem; }
+    .arch-step-desc { color: var(--muted); font-size: .84rem; }
+    .arch-caps {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.6rem;
+    }
+    .arch-caps h3 {
+      font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700;
+      color: var(--ink); margin-bottom: 1rem;
+      padding-bottom: .6rem; border-bottom: 1px solid var(--border);
+    }
+    .cap-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+    .cap-list li { color: var(--muted); font-size: .85rem; display: flex; gap: .6rem; align-items: flex-start; }
+    .cap-list li::before { content: '→'; color: var(--amber); flex-shrink: 0; font-weight: 600; }
+    .trail-block {
+      margin-top: 1.5rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.3rem;
+    }
+    .trail-block h4 { font-family: 'Playfair Display', serif; font-size: .9rem; font-weight: 700; color: var(--amber); margin-bottom: .6rem; }
+    .trail-block ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+    .trail-block ul li { color: var(--muted); font-size: .82rem; display: flex; gap: .5rem; }
+    .trail-block ul li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+    /* ═══ SAMPLING ═══ */
+    #sampling {}
+    .sampling-intro { margin-bottom: 2.5rem; }
+    .methods-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .method-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.2rem 1.3rem;
+      display: flex; gap: .9rem; align-items: flex-start;
+      transition: border-color .25s, transform .25s;
+    }
+    .method-card:hover { border-color: var(--amber-mid); transform: translateY(-2px); }
+    .method-n {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .85rem; font-weight: 600; color: var(--amber);
+      flex-shrink: 0; min-width: 22px;
+    }
+    .method-text { font-size: .84rem; color: var(--text); line-height: 1.4; }
+    .config-row {
+      display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem;
+    }
+    .config-chip {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.4rem;
+      display: flex; align-items: center; gap: .7rem; flex: 1; min-width: 170px;
+    }
+    .config-icon { font-size: 1.3rem; }
+    .config-label { font-size: .82rem; color: var(--ink); font-weight: 500; }
+    .config-sub { font-size: .74rem; color: var(--muted); }
+
+    /* ═══ BENEFITS ═══ */
+    #benefits { background: var(--surface); }
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.3rem; }
+    .benefit-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .benefit-card:hover { border-color: var(--amber-mid); transform: translateY(-3px); }
+    .benefit-stat {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem; font-weight: 900;
+      line-height: 1; margin-bottom: .4rem;
+    }
+    .benefit-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: .5rem; }
+    .benefit-desc { font-size: .84rem; color: var(--muted); line-height: 1.55; }
+    .strategic-box {
+      margin-top: 2.5rem;
+      background: var(--amber-glow);
+      border: 1px solid var(--border2);
+      border-radius: 12px; padding: 1.6rem 2rem;
+      font-size: .9rem; color: var(--muted);
+    }
+    .strategic-box strong { color: var(--amber); }
+
+    /* ═══ TIME SAVINGS ═══ */
+    #savings {}
+    .savings-top {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem; margin-bottom: 2.5rem;
+    }
+    .save-card {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 1.6rem; text-align: center;
+    }
+    .save-big {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 900; color: var(--amber); line-height: 1;
+    }
+    .save-desc { font-size: .78rem; color: var(--muted); margin-top: .4rem; }
+    .savings-list { display: flex; flex-direction: column; gap: .9rem; }
+    .save-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.4rem; gap: 1rem; flex-wrap: wrap;
+    }
+    .save-area { font-size: .9rem; color: var(--ink); font-weight: 500; }
+    .save-change {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .82rem; color: var(--green); background: rgba(6,214,160,.1);
+      border: 1px solid rgba(6,214,160,.2); border-radius: 4px;
+      padding: .25rem .7rem;
+    }
+    .cumulative-box {
+      margin-top: 2.5rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem 2rem;
+    }
+    .cumulative-box h3 { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--ink); margin-bottom: .8rem; }
+    .cumulative-box p { color: var(--muted); font-size: .88rem; margin-bottom: .7rem; }
+    .cum-pills { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .cum-pill {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: .35rem .9rem;
+      font-size: .8rem; color: var(--text);
+    }
+
+    /* ═══ COMPARISON TABLE ═══ */
+    #comparison { background: var(--surface); }
+    .table-wrap { overflow-x: auto; margin-top: .5rem; }
+    table.ctable {
+      width: 100%; border-collapse: collapse; font-size: .88rem;
+    }
+    .ctable thead tr { background: var(--surface2); }
+    .ctable th {
+      padding: .9rem 1.2rem; text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    .ctable td {
+      padding: .85rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .ctable tr:last-child td { border-bottom: none; }
+    .ctable tr:hover td { background: var(--surface2); }
+    .td-dim { color: var(--ink); font-weight: 500; }
+    .td-before { color: var(--red); font-size: .85rem; }
+    .td-after { color: var(--green); font-size: .85rem; }
+
+    /* ═══ STRATEGIC OUTCOMES ═══ */
+    #outcomes {}
+    .outcomes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media(max-width: 700px) { .outcomes-grid { grid-template-columns: 1fr; } }
+    .outcome-block {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+    }
+    .outcome-block h3 {
+      font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+      color: var(--amber); margin-bottom: 1.2rem;
+      padding-bottom: .7rem; border-bottom: 1px solid var(--border);
+    }
+    .outcome-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+    .outcome-list li { color: var(--muted); font-size: .86rem; display: flex; gap: .6rem; }
+    .outcome-list li::before { content: '◆'; color: var(--amber); font-size: .6rem; flex-shrink: 0; margin-top: .35rem; }
+    .future-steps {
+      margin-top: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+      grid-column: span 2;
+    }
+    @media(max-width:700px) { .future-steps { grid-column: span 1; } }
+    .future-steps h3 {
+      font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+      color: var(--ink); margin-bottom: 1.2rem;
+    }
+    .future-grid { display: flex; flex-wrap: wrap; gap: .9rem; }
+    .future-item {
+      flex: 1; min-width: 170px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.2rem;
+      display: flex; gap: .8rem; align-items: flex-start;
+    }
+    .future-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600; color: var(--amber); font-size: .8rem; flex-shrink: 0;
+    }
+    .future-txt { font-size: .83rem; color: var(--muted); line-height: 1.4; }
+    .roi-box {
+      margin-top: 2rem;
+      background: linear-gradient(135deg, var(--amber-glow), rgba(255,107,53,0.06));
+      border: 1px solid var(--border2);
+      border-radius: 12px; padding: 1.5rem 2rem;
+      font-size: .9rem; color: var(--muted); text-align: center;
+      grid-column: span 2;
+    }
+    @media(max-width:700px) { .roi-box { grid-column: span 1; } }
+    .roi-box strong { color: var(--amber); }
+
+    /* ═══ CLOSING ═══ */
+    #closing {
+      text-align: center; padding: 7rem 2rem;
+      background: var(--surface);
+      position: relative; overflow: hidden;
+    }
+    #closing::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 55% 55% at 50% 0%, rgba(255,159,28,0.09) 0%, transparent 70%);
+    }
+    #closing::after {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,159,28,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,159,28,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 0%, transparent 100%);
+    }
+    .closing-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 900; line-height: 1.05;
+      color: var(--ink); position: relative;
+    }
+    .closing-title em { color: var(--amber); font-style: italic; }
+    .closing-sub {
+      margin: 1.5rem auto 2.5rem; max-width: 600px;
+      font-size: 1rem; color: var(--muted); position: relative;
+    }
+    .closing-metrics {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem;
+      margin-bottom: 3rem; position: relative;
+    }
+    .cm-item { text-align: center; }
+    .cm-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 900; color: var(--amber); line-height: 1;
+    }
+    .cm-lbl { font-size: .75rem; color: var(--muted); letter-spacing: .07em; margin-top: .3rem; }
+    .cm-divider { width: 1px; background: var(--border); }
+    .closing-credit {
+      font-size: .82rem; color: var(--muted); position: relative;
+    }
+    .closing-credit strong { color: var(--text); }
+
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 2rem;
+      text-align: center; font-size: .76rem; color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .cm-divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">// AUDIT TRANSFORMATION</div>
+  <div class="nav-links">
+    <a href="#challenge">Challenge</a>
+    <a href="#solution">Solution</a>
+    <a href="#sampling">Sampling</a>
+    <a href="#savings">Impact</a>
+    <a href="#comparison">Before/After</a>
+    <a href="#outcomes">Outcomes</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow">// Audit Transformation</div>
+  <h1>From Manual<br/><span class="line2">Excel to Power<br/>Query.</span></h1>
+  <p class="hero-subtitle">Revolutionizing Audit Efficiency Through Technology — eliminating manual workflows and unlocking strategic value.</p>
+  <div class="hero-metrics">
+    <div class="hero-metric">
+      <div class="hm-val">80%</div>
+      <div class="hm-label">Time Reduction</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hm-val">10</div>
+      <div class="hm-label">Sampling Approaches</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hm-val">&lt;5min</div>
+      <div class="hm-label">Report Generation</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hm-val">∞</div>
+      <div class="hm-label">Scalability</div>
+    </div>
+  </div>
+  <p class="hero-credit">Designed &amp; Developed by <strong>Srinathsai.D</strong></p>
+  <div class="hero-scroll-hint">
+    <div class="scroll-dot"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda">
+  <div class="container">
+    <span class="tag reveal">00 — Overview</span>
+    <h2 class="section-title reveal">Presentation <em>Agenda</em></h2>
+    <div class="agenda-grid reveal">
+      <div class="agenda-item">
+        <div class="ag-num">01</div>
+        <div class="ag-title">The Challenge</div>
+        <div class="ag-sub">Previous Manual Approach</div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">02</div>
+        <div class="ag-title">The Solution</div>
+        <div class="ag-sub">Power Query Implementation</div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">03</div>
+        <div class="ag-title">Technical Deep Dive</div>
+        <div class="ag-sub">Dynamic Macro Sampling</div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">04</div>
+        <div class="ag-title">Key Advantages</div>
+        <div class="ag-sub">Benefits &amp; Improvements</div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">05</div>
+        <div class="ag-title">Time Savings</div>
+        <div class="ag-sub">Quantified Efficiency Gains</div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">06</div>
+        <div class="ag-title">Comparison</div>
+        <div class="ag-sub">Before vs After Analysis</div>
+      </div>
+      <div class="agenda-item" style="grid-column: span 2;">
+        <div class="ag-num">07</div>
+        <div class="ag-title">Impact &amp; Next Steps</div>
+        <div class="ag-sub">Business Impact and Future Opportunities</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHALLENGE -->
+<section id="challenge">
+  <div class="container">
+    <span class="tag reveal">01 — The Challenge</span>
+    <h2 class="section-title reveal">Previous <em>Manual</em><br/>Audit Process</h2>
+    <p class="section-desc reveal">Fragmented workflows and time-intensive procedures that held teams back from delivering strategic value.</p>
+
+    <div class="challenge-grid">
+      <div class="ch-card reveal">
+        <div class="ch-icon">📄</div>
+        <div class="ch-title">Individual Excel Files</div>
+        <p class="ch-text">Auditors worked with separate Excel files for each parameter, requiring manual navigation and consolidation across multiple documents.</p>
+      </div>
+      <div class="ch-card reveal">
+        <div class="ch-icon">🎯</div>
+        <div class="ch-title">Manual Sampling Methodology</div>
+        <p class="ch-text">Sampling required manual selection, verification, and documentation — consuming significant auditor time on non-value activities.</p>
+      </div>
+      <div class="ch-card reveal">
+        <div class="ch-icon">⏱️</div>
+        <div class="ch-title">Sequential Store Processing</div>
+        <p class="ch-text">Each store was analyzed individually, one at a time, creating bottlenecks and extending overall audit timelines significantly.</p>
+      </div>
+      <div class="ch-card reveal">
+        <div class="ch-icon">🔁</div>
+        <div class="ch-title">Repetitive Data Tasks</div>
+        <p class="ch-text">Copy-paste operations, formula applications, and data formatting repeated for every store and parameter combination.</p>
+      </div>
+      <div class="ch-card reveal">
+        <div class="ch-icon">🗂️</div>
+        <div class="ch-title">Version Control Issues</div>
+        <p class="ch-text">Multiple file versions across teams created confusion, with risk of working on outdated or incorrect data sets.</p>
+      </div>
+      <div class="ch-card reveal">
+        <div class="ch-icon">🕐</div>
+        <div class="ch-title">Time-Consuming Analysis</div>
+        <p class="ch-text">Hours spent on data preparation rather than value-added analysis and insight generation that drives business decisions.</p>
+      </div>
+    </div>
+
+    <div class="critical-block reveal">
+      <strong>Critical Impact:</strong> Manual processes consumed <strong>70–80% of audit time</strong> on data handling rather than analysis, limiting the team's capacity for strategic value delivery.
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section id="painpoints">
+  <div class="container">
+    <span class="tag reveal">01b — Pain Points</span>
+    <h2 class="section-title reveal">Limitations of <em>Manual</em> Auditing</h2>
+    <p class="section-desc reveal">Specific challenges that hindered efficiency and accuracy across every audit cycle.</p>
+
+    <div class="pp-main-grid">
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Time-Intensive Processes</div>
+          <span class="pp-badge badge-red">Hours → Days</span>
+        </div>
+        <p class="pp-desc">Manual data entry and consolidation across multiple store files consumed hours of valuable auditor time per audit cycle.</p>
+      </div>
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Human Error Risk</div>
+          <span class="pp-badge badge-red">High Risk</span>
+        </div>
+        <p class="pp-desc">Manual sampling and calculations introduced inconsistencies, with copy-paste errors affecting data integrity and findings.</p>
+      </div>
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Inconsistent Documentation</div>
+          <span class="pp-badge badge-amber">Variable Quality</span>
+        </div>
+        <p class="pp-desc">Different auditors applied varying approaches, creating non-standardized workpapers across the team.</p>
+      </div>
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Version Control Chaos</div>
+          <span class="pp-badge badge-red">High Risk</span>
+        </div>
+        <p class="pp-desc">Multiple file versions across email chains and shared drives led to confusion about which data was current and authoritative.</p>
+      </div>
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Sequential Processing</div>
+          <span class="pp-badge badge-amber">Bottleneck</span>
+        </div>
+        <p class="pp-desc">Inability to process multiple stores simultaneously created bottlenecks and extended audit timelines considerably.</p>
+      </div>
+      <div class="pp-card reveal">
+        <div class="pp-card-top">
+          <div class="pp-title">Limited Scalability</div>
+          <span class="pp-badge badge-red">Constrained</span>
+        </div>
+        <p class="pp-desc">As operations grew, manual processes couldn't scale efficiently without proportional resource increases and headcount.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <span class="tag reveal">02 — The Solution</span>
+    <h2 class="section-title reveal">Power Query-Based<br/><em>Audit System</em></h2>
+    <p class="section-desc reveal">Automated workflows that fundamentally transform audit efficiency — turning days of work into minutes.</p>
+
+    <div class="sol-features">
+      <div class="sol-card reveal">
+        <div class="sol-icon">📂</div>
+        <div class="sol-title">Folder-Based Data Connection</div>
+        <p class="sol-desc">Power Query scripts connect directly to store data folders, eliminating manual file handling and enabling true batch processing.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-icon">⚡</div>
+        <div class="sol-title">Simultaneous Store Analysis</div>
+        <p class="sol-desc">All stores processed at once — no more sequential bottlenecks. What previously took days now completes in minutes.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-icon">⚙️</div>
+        <div class="sol-title">Automated Transformation</div>
+        <p class="sol-desc">Data automatically extracted, cleaned, and consolidated for each parameter with consistent, reproducible formatting.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-icon">🧠</div>
+        <div class="sol-title">Dynamic VBA Macros</div>
+        <p class="sol-desc">Integrated intelligent sampling macros with 10 different approaches, configurable parameters, and automatic output generation.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-icon">🔄</div>
+        <div class="sol-title">One-Click Refresh</div>
+        <p class="sol-desc">Simple refresh operation updates all analysis with the latest data — transforming hours of manual work into a single click.</p>
+      </div>
+    </div>
+
+    <div class="sol-highlight reveal">
+      <div>
+        <div class="sol-big">10</div>
+        <div class="sol-big-label">Intelligent Sampling Approaches</div>
+      </div>
+      <p>From Exception-based to Random Selection — fully configurable intelligent sampling methods covering every auditing scenario, all automated.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="container">
+    <span class="tag reveal">02b — Architecture</span>
+    <h2 class="section-title reveal">Technical <em>Implementation</em></h2>
+    <p class="section-desc reveal">How the automated system works — from raw data to polished reports.</p>
+
+    <div class="arch-grid">
+      <div class="arch-steps reveal">
+        <div class="arch-step">
+          <div class="arch-left"><div class="arch-num">1</div><div class="arch-vline"></div></div>
+          <div class="arch-content">
+            <div class="arch-step-title">Folder Connection</div>
+            <div class="arch-step-desc">Power Query connects to store data folders for all stores simultaneously.</div>
+          </div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-left"><div class="arch-num">2</div><div class="arch-vline"></div></div>
+          <div class="arch-content">
+            <div class="arch-step-title">Data Extraction</div>
+            <div class="arch-step-desc">Scripts automatically extract data for each parameter across all stores.</div>
+          </div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-left"><div class="arch-num">3</div><div class="arch-vline"></div></div>
+          <div class="arch-content">
+            <div class="arch-step-title">Batch Processing</div>
+            <div class="arch-step-desc">All stores processed simultaneously — no sequential bottlenecks or waiting.</div>
+          </div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-left"><div class="arch-num">4</div><div class="arch-vline"></div></div>
+          <div class="arch-content">
+            <div class="arch-step-title">Dynamic Sampling</div>
+            <div class="arch-step-desc">VBA macros generate intelligent samples where verification is required.</div>
+          </div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-left"><div class="arch-num">5</div><div class="arch-vline"></div></div>
+          <div class="arch-content">
+            <div class="arch-step-title">Automated Output</div>
+            <div class="arch-step-desc">Consistent formatted reports generated automatically per store.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="arch-caps">
+          <h3>Key Capabilities</h3>
+          <ul class="cap-list">
+            <li>Connect to multiple data sources simultaneously</li>
+            <li>Apply transformations consistently across all data</li>
+            <li>Maintain complete audit trail of all steps</li>
+            <li>Refresh with single click for updated analysis</li>
+            <li>Scale without proportional resource increase</li>
+          </ul>
+        </div>
+        <div class="trail-block">
+          <h4>Applied Steps Audit Trail</h4>
+          <ul>
+            <li>Complete visibility into data processing</li>
+            <li>Reproducible and consistent workflows</li>
+            <li>Easy troubleshooting and modification</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLING -->
+<section id="sampling">
+  <div class="container">
+    <span class="tag reveal">03 — Technical Deep Dive</span>
+    <h2 class="section-title reveal">Dynamic Sampling<br/><em>Macro Features</em></h2>
+    <p class="section-desc reveal">10 intelligent sampling approaches with fully configurable parameters for every audit scenario.</p>
+
+    <div class="methods-grid">
+      <div class="method-card reveal">
+        <span class="method-n">01</span>
+        <span class="method-text">Exception High → Low — Prioritize STNs with highest exception values first</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">02</span>
+        <span class="method-text">Discrepancy High → Low — Focus on largest quantity discrepancies</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">03</span>
+        <span class="method-text">Value High → Low — Select highest total received value first</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">04</span>
+        <span class="method-text">Oldest STN Date First — Prioritize oldest transactions by date</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">05</span>
+        <span class="method-text">Newest STN Date First — Focus on most recent transactions</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">06</span>
+        <span class="method-text">Random Selection — Statistically random sample generation</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">07</span>
+        <span class="method-text">Exception Low → High — Start with lowest exception values</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">08</span>
+        <span class="method-text">Discrepancy Low → High — Begin with smallest discrepancies</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">09</span>
+        <span class="method-text">Value Low → High — Select lowest value transactions first</span>
+      </div>
+      <div class="method-card reveal">
+        <span class="method-n">10</span>
+        <span class="method-text">Balanced Score — Combined ranking (Exception + Discrepancy + Value)</span>
+      </div>
+    </div>
+
+    <div class="config-row">
+      <div class="config-chip reveal">
+        <div class="config-icon">🔢</div>
+        <div>
+          <div class="config-label">Configurable Sample Size</div>
+          <div class="config-sub">Per store limit</div>
+        </div>
+      </div>
+      <div class="config-chip reveal">
+        <div class="config-icon">📅</div>
+        <div>
+          <div class="config-label">Per-Month Cap</div>
+          <div class="config-sub">Monthly distribution control</div>
+        </div>
+      </div>
+      <div class="config-chip reveal">
+        <div class="config-icon">👁️</div>
+        <div>
+          <div class="config-label">Visible Rows Filter</div>
+          <div class="config-sub">Use filtered data only</div>
+        </div>
+      </div>
+      <div class="config-chip reveal">
+        <div class="config-icon">🏪</div>
+        <div>
+          <div class="config-label">Store Filter</div>
+          <div class="config-sub">Targeted analysis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="container">
+    <span class="tag reveal">04 — Key Advantages</span>
+    <h2 class="section-title reveal">Transformation <em>Benefits</em></h2>
+    <p class="section-desc reveal">Measurable improvements delivered by the Power Query automation system.</p>
+
+    <div class="benefits-grid">
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--amber);">100%</div>
+        <div class="benefit-title">Simultaneous Processing</div>
+        <p class="benefit-desc">All stores analyzed at once — eliminating sequential bottlenecks and dramatically reducing overall audit time.</p>
+      </div>
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--gold);">80%</div>
+        <div class="benefit-title">Automated Consolidation</div>
+        <p class="benefit-desc">Data automatically extracted, transformed, and consolidated — turning hours of manual work into minutes.</p>
+      </div>
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--green);">≈0</div>
+        <div class="benefit-title">Error Elimination</div>
+        <p class="benefit-desc">Automated workflows remove copy-paste errors, formula mismatches, and human inconsistencies entirely.</p>
+      </div>
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--coral);">∞</div>
+        <div class="benefit-title">Scalable Architecture</div>
+        <p class="benefit-desc">System grows with business needs — add stores or parameters without proportional resource increases.</p>
+      </div>
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--amber);">✓</div>
+        <div class="benefit-title">Consistent Methodology</div>
+        <p class="benefit-desc">Same transformation logic applied across all parameters and stores — ensuring standardized, reliable outputs.</p>
+      </div>
+      <div class="benefit-card reveal">
+        <div class="benefit-stat" style="color:var(--gold);">360°</div>
+        <div class="benefit-title">Complete Audit Trail</div>
+        <p class="benefit-desc">Power Query's Applied Steps document every transformation — providing full visibility and accountability.</p>
+      </div>
+    </div>
+
+    <div class="strategic-box reveal">
+      <strong>Strategic Value:</strong> By automating repetitive tasks, auditors can now focus on analysis, insight generation, and value-added activities — transforming the audit function from data handlers to <strong>strategic advisors</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- TIME SAVINGS -->
+<section id="savings">
+  <div class="container">
+    <span class="tag reveal">05 — Time Savings</span>
+    <h2 class="section-title reveal">Quantified <em>Efficiency</em> Gains</h2>
+    <p class="section-desc reveal">Measurable impact on audit productivity — backed by data.</p>
+
+    <div class="savings-top">
+      <div class="save-card reveal">
+        <div class="save-big">80%</div>
+        <div class="save-desc">Data Prep Time Reduction<br/><span style="color:var(--muted);font-size:.7rem;">Industry Standard</span></div>
+      </div>
+      <div class="save-card reveal">
+        <div class="save-big">70%</div>
+        <div class="save-desc">Overall Time Savings<br/><span style="color:var(--muted);font-size:.7rem;">Case Study Results</span></div>
+      </div>
+      <div class="save-card reveal">
+        <div class="save-big">&lt;5<span style="font-size:1.5rem;">min</span></div>
+        <div class="save-desc">Report Generation<br/><span style="color:var(--muted);font-size:.7rem;">vs Hours Manual</span></div>
+      </div>
+    </div>
+
+    <div class="savings-list">
+      <div class="save-row reveal">
+        <span class="save-area">Data Consolidation</span>
+        <span class="save-change">Hours → Minutes (80% reduction)</span>
+      </div>
+      <div class="save-row reveal">
+        <span class="save-area">Sampling Selection</span>
+        <span class="save-change">Manual hours → Automated seconds</span>
+      </div>
+      <div class="save-row reveal">
+        <span class="save-area">Copy-Paste Operations</span>
+        <span class="save-change">Eliminated entirely</span>
+      </div>
+      <div class="save-row reveal">
+        <span class="save-area">Monthly Setup</span>
+        <span class="save-change">Repetitive → One-click refresh</span>
+      </div>
+      <div class="save-row reveal">
+        <span class="save-area">Error Correction</span>
+        <span class="save-change">Reduced by 90%+</span>
+      </div>
+    </div>
+
+    <div class="cumulative-box reveal">
+      <h3>Cumulative Impact</h3>
+      <p>Multi-hour reporting processes now complete in under 5 minutes, enabling the audit team to do more with the same resources.</p>
+      <div class="cum-pills">
+        <span class="cum-pill">📅 More frequent audit cycles</span>
+        <span class="cum-pill">🔍 Focus on strategic analysis</span>
+        <span class="cum-pill">📈 Increased audit coverage</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="container">
+    <span class="tag reveal">06 — Comparison</span>
+    <h2 class="section-title reveal">Before vs <em>After</em></h2>
+    <p class="section-desc reveal">A detailed side-by-side transformation impact analysis across every dimension.</p>
+
+    <div class="table-wrap reveal">
+      <table class="ctable">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Previous Manual Approach</th>
+            <th>Power Query Automation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-dim">Data Processing</td>
+            <td class="td-before">Manual file handling, copy-paste operations, individual Excel files</td>
+            <td class="td-after">Folder-based automation — direct connection to store data folders</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Store Analysis</td>
+            <td class="td-before">One store at a time — sequential processing creating bottlenecks</td>
+            <td class="td-after">All stores simultaneously — batch processing across stores</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Sampling Method</td>
+            <td class="td-before">Manual methodology-based selection — time-consuming and inconsistent</td>
+            <td class="td-after">10 automated intelligent approaches — configurable, consistent, fast</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Time Required</td>
+            <td class="td-before">Hours of consolidation, days for complete analysis</td>
+            <td class="td-after">Minutes of processing — 80% time reduction, one-click refresh</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Error Risk</td>
+            <td class="td-before">High human error potential — copy-paste mistakes, formula mismatches</td>
+            <td class="td-after">Automated consistency — same logic applied every time, near-zero errors</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Scalability</td>
+            <td class="td-before">Limited by manual capacity — proportional resource increase needed</td>
+            <td class="td-after">Unlimited scaling — add stores/parameters without resource increase</td>
+          </tr>
+          <tr>
+            <td class="td-dim">Audit Trail</td>
+            <td class="td-before">Fragmented documentation — difficult to track changes and decisions</td>
+            <td class="td-after">Complete step history — Power Query Applied Steps document everything</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGIC OUTCOMES -->
+<section id="outcomes">
+  <div class="container">
+    <span class="tag reveal">07 — Impact &amp; Next Steps</span>
+    <h2 class="section-title reveal">Strategic <em>Outcomes</em></h2>
+    <p class="section-desc reveal">Business impact, ROI, and future opportunities unlocked by the transformation.</p>
+
+    <div class="outcomes-grid">
+      <div class="outcome-block reveal">
+        <h3>Immediate Benefits</h3>
+        <ul class="outcome-list">
+          <li><strong style="color:var(--ink);">Reduced Audit Cycle Time</strong> — Complete audits faster, enabling more frequent reviews and continuous monitoring</li>
+          <li><strong style="color:var(--ink);">Improved Accuracy</strong> — Consistent methodology and automated validation increase confidence in findings</li>
+          <li><strong style="color:var(--ink);">Enhanced Scalability</strong> — System grows with business without proportional costs</li>
+        </ul>
+      </div>
+      <div class="outcome-block reveal">
+        <h3>Resource Optimization</h3>
+        <ul class="outcome-list">
+          <li>Auditors now focus on <strong style="color:var(--ink);">data analysis</strong></li>
+          <li>More time for <strong style="color:var(--ink);">insight generation</strong></li>
+          <li>Elevated to <strong style="color:var(--ink);">risk assessment</strong> and strategy</li>
+          <li>Functioning as <strong style="color:var(--ink);">strategic advisors</strong></li>
+        </ul>
+      </div>
+      <div class="outcome-block reveal">
+        <h3>Long-Term Value</h3>
+        <ul class="outcome-list">
+          <li><strong style="color:var(--ink);">Increased Confidence</strong> — Automated validation and audit trails boost stakeholder trust</li>
+          <li><strong style="color:var(--ink);">Team Productivity</strong> — Higher job satisfaction as auditors engage in meaningful work</li>
+          <li><strong style="color:var(--ink);">Foundation for Growth</strong> — Platform enables additional automation and advanced analytics</li>
+        </ul>
+      </div>
+      <div class="outcome-block reveal">
+        <h3>Future Opportunities</h3>
+        <div class="future-grid" style="margin-top:.5rem;">
+          <div class="future-item">
+            <span class="future-num">01</span>
+            <span class="future-txt">Integration with additional data sources</span>
+          </div>
+          <div class="future-item">
+            <span class="future-num">02</span>
+            <span class="future-txt">Advanced analytics and predictive models</span>
+          </div>
+          <div class="future-item">
+            <span class="future-num">03</span>
+            <span class="future-txt">Real-time monitoring dashboards</span>
+          </div>
+          <div class="future-item">
+            <span class="future-num">04</span>
+            <span class="future-txt">AI-powered anomaly detection</span>
+          </div>
+        </div>
+      </div>
+      <div class="roi-box reveal">
+        <strong>ROI Summary:</strong> Significant time savings + Improved accuracy + Enhanced scalability = <strong>Transformative audit function value</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section id="closing">
+  <div class="container">
+    <h2 class="closing-title reveal">Transforming<br/><em>Audit Excellence.</em></h2>
+    <p class="closing-sub reveal">The shift from manual Excel-based audits to Power Query automation represents a fundamental transformation — turning time-consuming manual processes into streamlined automated workflows that deliver real strategic value.</p>
+
+    <div class="closing-metrics reveal">
+      <div class="cm-item">
+        <div class="cm-val">80%</div>
+        <div class="cm-lbl">Time Savings</div>
+      </div>
+      <div class="cm-divider"></div>
+      <div class="cm-item">
+        <div class="cm-val">10</div>
+        <div class="cm-lbl">Sampling Approaches</div>
+      </div>
+      <div class="cm-divider"></div>
+      <div class="cm-item">
+        <div class="cm-val">∞</div>
+        <div class="cm-lbl">Scalability</div>
+      </div>
+    </div>
+
+    <p class="closing-credit reveal">Designed and Developed by <strong>Srinathsai.D</strong> · Transforming Audit Compliance</p>
+  </div>
+</section>
+
+<footer>
+  &copy; Audit Transformation — From Manual Excel to Power Query Automation · Designed &amp; Developed by Srinathsai.D
+</footer>
+
+<script>
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // Stagger children in grids
+  document.querySelectorAll('.challenge-grid, .methods-grid, .benefits-grid, .sol-features, .savings-top, .config-row, .pp-main-grid').forEach(grid => {
+    grid.querySelectorAll('.reveal').forEach((child, i) => {
+      child.style.transitionDelay = `${i * 75}ms`;
+    });
+  });
+</script>
+</body>
+</html>

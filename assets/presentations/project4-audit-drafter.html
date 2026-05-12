@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Drafter Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #020617;
+  --surface:  #0f172a;
+  --surface2: #1e293b;
+  --card:     #0b1120;
+  --border:   #1e293b;
+  --border2:  #334155;
+  --accent:   #38bdf8;
+  --accent2:  #818cf8;
+  --gold:     #fbbf24;
+  --red:      #f43f5e;
+  --orange:   #f97316;
+  --green:    #10b981;
+  --text:     #f8fafc;
+  --dim:      #94a3b8;
+  --muted:    #64748b;
+  --grid-gap: 2px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2); border-radius: 3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;
+  background:rgba(2, 6, 23, 0.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Space Mono',monospace;
+  font-size:0.8rem;letter-spacing:0.1em;
+  color:var(--accent);text-transform:uppercase;
+  display:flex;align-items:center;gap:0.75rem;
+  font-weight: 700;
+}
+.nav-logo::before{content:'📝';font-size:1.1rem}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.1em;
+  color:var(--dim);text-decoration:none;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--accent)}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* SECTION BASE */
+section{
+  padding:7rem 3rem 5rem;
+  border-bottom:1px solid var(--border);
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.wrap{max-width:1100px;margin:0 auto;width:100%}
+
+/* TYPOGRAPHY & TAGS */
+.tag{
+  font-family:'Space Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--accent);
+  display:inline-flex;align-items:center;gap:0.75rem;
+  margin-bottom:1rem;
+}
+.tag::before{content:'';display:block;width:24px;height:2px;background:var(--accent)}
+h2.title{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:800;line-height:1.1;
+  margin-bottom:1rem;
+}
+h2.title span{color:var(--accent)}
+.subtitle{
+  font-size:1.05rem;color:var(--dim);
+  max-width:650px;margin-bottom:3rem;font-weight:300;line-height:1.7;
+}
+
+/* ANIMATIONS */
+.fi{opacity:0;transform:translateY(30px);transition:opacity .6s cubic-bezier(0.2, 0.8, 0.2, 1), transform .6s cubic-bezier(0.2, 0.8, 0.2, 1)}
+.fi.on{opacity:1;transform:translateY(0)}
+.fi-d1{transition-delay:.1s}
+.fi-d2{transition-delay:.2s}
+.fi-d3{transition-delay:.3s}
+
+/* ════ HERO ════ */
+#hero{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 30%, rgba(56, 189, 248, 0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 30% 70%, rgba(129, 140, 248, 0.05) 0%,transparent 60%),
+    var(--bg);
+  justify-content:center;
+  border-bottom:1px solid var(--border);
+}
+.hero-badge{
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--accent2);
+  background:rgba(129, 140, 248, 0.1);border:1px solid rgba(129, 140, 248, 0.3);
+  display:inline-block;padding:.4rem 1rem;margin-bottom:2rem;
+  border-radius: 4px;
+}
+.hero-title{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(3.5rem,8vw,6.5rem);font-weight:800;line-height:1;
+  margin-bottom:1.5rem; letter-spacing: -0.02em;
+}
+.hero-title .hl{color:var(--accent)}
+.hero-desc{
+  font-size:1.1rem;color:var(--dim);max-width:600px;
+  font-weight:300;margin-bottom:3rem;line-height:1.8;
+}
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:1rem;
+}
+.h-stat{
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.h-stat .s-val{font-family: 'Space Mono', monospace; font-size: 1.5rem; color: var(--accent); font-weight: 700;}
+.h-stat .s-lbl{font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;}
+
+/* ════ CHALLENGE ════ */
+.challenge-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+}
+@media(max-width: 800px) { .challenge-grid { grid-template-columns: 1fr; } }
+.c-card {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 2.5rem 2rem; border-radius: 12px;
+  position: relative; overflow: hidden;
+}
+.c-card::before {
+  content:''; position: absolute; top:0; left:0; width:100%; height:3px;
+}
+.c-card:nth-child(1)::before { background: var(--red); }
+.c-card:nth-child(2)::before { background: var(--orange); }
+.c-card:nth-child(3)::before { background: var(--gold); }
+.c-icon { font-size: 2rem; margin-bottom: 1.5rem; display: block; }
+.c-card h3 { font-size: 1.2rem; margin-bottom: 0.75rem; font-weight: 600; }
+.c-card p { color: var(--dim); font-size: 0.9rem; line-height: 1.6; }
+
+/* ════ METHODOLOGY ════ */
+.method-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+}
+@media(max-width: 800px) { .method-layout { grid-template-columns: 1fr; gap: 2rem;} }
+.m-image {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.m-image::after {
+  content:''; position:absolute; inset:0; background: linear-gradient(45deg, rgba(56,189,248,0.1), transparent);
+}
+.m-logo { font-size: 5rem; z-index: 2; opacity: 0.8;}
+.m-step {
+  display: flex; gap: 1.5rem; margin-bottom: 2rem;
+}
+.m-num {
+  font-family: 'Space Mono', monospace; font-size: 1.2rem; font-weight: 700;
+  color: var(--accent); background: rgba(56,189,248,0.1);
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; flex-shrink: 0;
+}
+.m-content h4 { font-size: 1.1rem; margin-bottom: 0.5rem; font-weight: 600; }
+.m-content p { color: var(--dim); font-size: 0.9rem; line-height: 1.6; }
+
+/* ════ FEATURES ════ */
+.feat-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+}
+@media(max-width: 768px) { .feat-grid { grid-template-columns: 1fr; } }
+.f-card {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 2.5rem; border-radius: 12px; transition: transform 0.3s, border-color 0.3s;
+}
+.f-card:hover { transform: translateY(-5px); border-color: rgba(56,189,248,0.3); }
+.f-icon { 
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; background: rgba(56,189,248,0.1); color: var(--accent);
+  border-radius: 12px; font-size: 1.5rem; margin-bottom: 1.5rem;
+}
+.f-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; }
+.f-card p { color: var(--dim); font-size: 0.95rem; line-height: 1.6; }
+
+/* ════ SECURITY ════ */
+.security-banner {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 4rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+.security-banner::before {
+  content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.05) 0%, transparent 70%);
+}
+.sec-icon { font-size: 3rem; margin-bottom: 1.5rem; display: block; }
+.security-banner h3 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+.security-banner p { color: var(--dim); font-size: 1.1rem; max-width: 600px; margin: 0 auto 2rem; line-height: 1.6; }
+.sec-badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.s-badge { 
+  font-family: 'Space Mono', monospace; font-size: 0.75rem;
+  padding: 0.5rem 1rem; background: var(--card); border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--green); border-radius: 50px;
+}
+
+/* ════ IMPACT ════ */
+#impact {
+  min-height: 80vh;
+  background: radial-gradient(ellipse at bottom right, rgba(56, 189, 248, 0.1), transparent 50%), var(--bg);
+  text-align: center;
+}
+.impact-val {
+  font-size: clamp(4rem, 10vw, 8rem); font-weight: 800; font-family: 'Outfit', sans-serif;
+  color: var(--accent); line-height: 1; margin-bottom: 1rem;
+}
+.impact-lbl {
+  font-family: 'Space Mono', monospace; font-size: 1rem; letter-spacing: 0.15em;
+  color: var(--text); text-transform: uppercase; margin-bottom: 2rem; display: block;
+}
+.impact-desc {
+  font-size: 1.25rem; color: var(--dim); max-width: 700px; margin: 0 auto; line-height: 1.6;
+}
+
+/* FOOTER */
+footer{
+  background:var(--card);border-top:1px solid var(--border);
+  padding:2rem 3rem;text-align:center;
+}
+footer p{
+  font-family:'Space Mono',monospace;font-size:0.75rem;
+  letter-spacing:0.05em;color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Audit Drafter</span>
+  <ul class="nav-links">
+    <li><a href="#challenge">Challenge</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="wrap">
+    <div class="fi">
+      <div class="hero-badge">Strategic Internal Audit</div>
+      <h1 class="hero-title">Audit <span class="hl">Drafter Tool</span></h1>
+      <p class="hero-desc">The Audit Drafter is a productivity powerhouse that automates the transition from raw audit findings to professional, board-ready reports. By mapping observations and risk assessments to standardized templates, it guarantees consistency in tone, formatting, and compliance.</p>
+      
+      <div class="hero-stats">
+        <div class="h-stat">
+          <span class="s-val">100%</span>
+          <span class="s-lbl">Data Coverage</span>
+        </div>
+        <div class="h-stat">
+          <span class="s-val">Automated</span>
+          <span class="s-lbl">Report Generation</span>
+        </div>
+        <div class="h-stat">
+          <span class="s-val">&lt;60 Min</span>
+          <span class="s-lbl">Cycle Time</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="challenge">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">The Problem</div>
+      <h2 class="title">The Analytics <span>Bottleneck</span></h2>
+      <p class="subtitle">Identifying inefficiencies and manual bottlenecks within the audit automation lifecycle that slow down final delivery.</p>
+    </div>
+    
+    <div class="challenge-grid fi fi-d1">
+      <div class="c-card">
+        <span class="c-icon">⏳</span>
+        <h3>Manual Compilation</h3>
+        <p>Auditors spent upwards of 12 hours manually aggregating findings, formatting tables, and ensuring narrative consistency across multiple documents.</p>
+      </div>
+      <div class="c-card">
+        <span class="c-icon">📉</span>
+        <h3>Inconsistent Formatting</h3>
+        <p>Multiple auditors contributing to a single engagement often resulted in misaligned risk mapping, varied tones, and disparate chart styles.</p>
+      </div>
+      <div class="c-card">
+        <span class="c-icon">⚠️</span>
+        <h3>Exception Inaccuracy</h3>
+        <p>Human error during data transfer from analytical tools to final word processors led to inaccurate exception reporting and compliance risks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Tech Methodology</div>
+      <h2 class="title">Engineered for <span>Scale</span></h2>
+      <p class="subtitle">A robust data pipeline that securely extracts, processes, and formats millions of records into actionable insights.</p>
+    </div>
+    
+    <div class="method-layout fi fi-d1">
+      <div class="m-steps">
+        <div class="m-step">
+          <div class="m-num">01</div>
+          <div class="m-content">
+            <h4>ERP Integration & Extraction</h4>
+            <p>Direct integration with core ERP systems using Python. Securely extracts raw transactional data and audit logs without manual intervention.</p>
+          </div>
+        </div>
+        <div class="m-step">
+          <div class="m-num">02</div>
+          <div class="m-content">
+            <h4>Data Processing Pipeline</h4>
+            <p>Processes millions of records simultaneously. Validates data integrity, normalizes structures, and identifies audit exceptions programmatically.</p>
+          </div>
+        </div>
+        <div class="m-step">
+          <div class="m-num">03</div>
+          <div class="m-content">
+            <h4>Jinja2 Templating Engine</h4>
+            <p>Leverages Jinja2 analytical scripts to dynamically inject processed data into pre-approved, beautifully formatted report templates.</p>
+          </div>
+        </div>
+      </div>
+      <div class="m-image">
+        <span class="m-logo">⚙️</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Capabilities</div>
+      <h2 class="title">Feature <span>Highlights</span></h2>
+    </div>
+    
+    <div class="feat-grid fi fi-d1">
+      <div class="f-card">
+        <div class="f-icon">📄</div>
+        <h3>Template-Driven Generation</h3>
+        <p>Support for multiple audit types (Financial, Operational, IT). Automatically selects the correct narrative structure, headers, and terminologies based on the engagement context.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">🧠</div>
+        <h3>Intelligent Risk Mapping</h3>
+        <p>An integrated analytics engine that intelligently maps raw audit findings to standard risk categories (High, Medium, Low) and suggests pre-approved remediation recommendations.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">📊</div>
+        <h3>Automated Formatting</h3>
+        <p>Programmatic generation of complex data tables, trend charts, and executive summaries. Ensures 100% adherence to corporate brand guidelines without manual adjustments.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">🔄</div>
+        <h3>End-to-End Automation</h3>
+        <p>From the moment raw data is ingested to the final PDF/Docx export, the entire workflow operates seamlessly, drastically improving exception accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">Compliance</div>
+      <h2 class="title">Enterprise-Grade <span>Security</span></h2>
+    </div>
+    
+    <div class="security-banner fi fi-d1">
+      <span class="sec-icon">🛡️</span>
+      <h3>Built for Trust & Compliance</h3>
+      <p>Audit data is highly sensitive. The Audit Drafter is architected with security as a foundational principle, ensuring that all reporting meets strict regulatory standards.</p>
+      <div class="sec-badges">
+        <span class="s-badge">SOC-2 Compliant Handling</span>
+        <span class="s-badge">Encrypted Storage</span>
+        <span class="s-badge">Full Audit Trails</span>
+        <span class="s-badge">Role-Based Access</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="fi">
+      <div class="tag">The Results</div>
+      <h2 class="title">Final <span>Impact</span></h2>
+      <p class="subtitle">Transforming the speed and quality of audit deliverables.</p>
+    </div>
+    
+    <div class="fi fi-d1" style="margin-top: 2rem;">
+      <div class="impact-val">12h → 1h</div>
+      <span class="impact-lbl">Report Preparation Time</span>
+      <p class="impact-desc">Reduced final report preparation time from an average of 12 hours of manual aggregation to under 60 minutes per engagement, delivering scalable, repeatable, and board-ready audit automation.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Audit Drafter Tool &nbsp;·&nbsp; Designed &amp; Developed by Srinathsai.D</p>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fi').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

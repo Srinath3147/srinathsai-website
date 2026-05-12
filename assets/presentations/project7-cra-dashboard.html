@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSA Dashboard & Analytics Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2e;
+    --navy-mid: #152540;
+    --navy-light: #1e3557;
+    --orange: #e8923a;
+    --orange-light: #f5a84e;
+    --gold: #d4a843;
+    --white: #ffffff;
+    --muted: #8ea5c4;
+    --card-bg: rgba(255,255,255,0.05);
+    --card-border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--white); overflow-x: hidden; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 14px 40px; background: rgba(13,27,46,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--card-border); }
+  .nav-brand { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--orange); letter-spacing: .5px; }
+  .nav-links { display: flex; gap: 6px; list-style: none; }
+  .nav-links a { display: block; padding: 5px 11px; font-size: .75rem; font-weight: 500; color: var(--muted); text-decoration: none; border-radius: 20px; transition: all .2s; }
+  .nav-links a:hover { color: var(--white); background: var(--card-bg); }
+  section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 100px 60px 60px; position: relative; overflow: hidden; }
+  .bg-dots::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; }
+  .bg-grid::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+  #slide1 { background: linear-gradient(135deg, #081525 0%, var(--navy) 50%, #0f2340 100%); align-items: flex-start; }
+  .hero-tag { font-size: .7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); background: rgba(232,146,58,.12); border: 1px solid rgba(232,146,58,.3); padding: 5px 14px; border-radius: 20px; display: inline-block; margin-bottom: 28px; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 900; line-height: 1.05; max-width: 700px; margin-bottom: 20px; }
+  .hero-title span { color: var(--orange); }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); font-weight: 300; margin-bottom: 50px; max-width: 480px; }
+  .hero-badges { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 50px; }
+  .badge { display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 50px; font-size: .82rem; font-weight: 500; color: var(--white); }
+  .badge-icon { font-size: 1rem; }
+  .hero-credit { font-size: .8rem; color: var(--muted); font-style: italic; }
+  .hero-credit strong { color: var(--orange); font-style: normal; }
+  .hero-orb { position: absolute; right: -100px; top: 50%; transform: translateY(-50%); width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(232,146,58,.15) 0%, transparent 70%); pointer-events: none; }
+  #slide2 { background: var(--navy-mid); }
+  .section-header { margin-bottom: 10px; }
+  .section-label { font-size: .7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); font-size: .9rem; margin-bottom: 40px; }
+  .agenda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; }
+  .agenda-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 28px; position: relative; transition: transform .25s, border-color .25s; }
+  .agenda-card:hover { transform: translateY(-3px); border-color: rgba(232,146,58,.3); }
+  .agenda-num { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 900; color: rgba(232,146,58,.2); line-height: 1; margin-bottom: 12px; }
+  .agenda-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; color: var(--white); }
+  .agenda-card p { font-size: .83rem; color: var(--muted); line-height: 1.5; }
+  .agenda-footer { display: flex; gap: 40px; margin-top: 30px; }
+  .agenda-stat { display: flex; flex-direction: column; gap: 3px; }
+  .agenda-stat span:first-child { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .agenda-stat strong { font-size: 1rem; color: var(--orange); }
+  .chapter-slide { background: linear-gradient(135deg, #060e1a 0%, #0d1b2e 60%, #1a2f4a 100%); align-items: center; justify-content: center; text-align: center; }
+  .chapter-label { font-size: .7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .chapter-number { font-family: 'Playfair Display', serif; font-size: clamp(5rem, 15vw, 12rem); font-weight: 900; color: rgba(255,255,255,0.04); line-height: 1; margin-bottom: -20px; user-select: none; }
+  .chapter-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; position: relative; z-index: 1; }
+  .chapter-subtitle { color: var(--muted); font-size: 1rem; margin-bottom: 30px; }
+  .chapter-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .ctag { padding: 6px 16px; border-radius: 20px; font-size: .75rem; font-weight: 600; letter-spacing: .5px; }
+  .ctag-orange { background: rgba(232,146,58,.15); border: 1px solid rgba(232,146,58,.3); color: var(--orange); }
+  .ctag-white { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: var(--white); }
+  #slide4 { background: var(--navy); }
+  .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 10px; max-width: 1100px; }
+  .pain-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px; transition: border-color .25s, transform .25s; }
+  .pain-card:hover { border-color: rgba(232,146,58,.3); transform: translateY(-3px); }
+  .pain-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(232,146,58,.12); border: 1px solid rgba(232,146,58,.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .pain-card h3 { font-size: 1rem; font-weight: 600; }
+  .pain-card p { font-size: .83rem; color: var(--muted); line-height: 1.5; }
+  .pain-bullets { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .pain-bullets li { font-size: .78rem; color: var(--muted); padding-left: 14px; position: relative; }
+  .pain-bullets li::before { content: '\00B7'; position: absolute; left: 0; color: var(--orange); font-size: 1.2rem; line-height: 1; }
+  .pain-impact { font-size: .75rem; color: var(--orange); font-weight: 600; padding: 7px 12px; background: rgba(232,146,58,.08); border-radius: 8px; margin-top: auto; }
+  .current-state { margin-top: 28px; display: flex; align-items: center; gap: 20px; background: rgba(232,146,58,.08); border: 1px solid rgba(232,146,58,.2); border-radius: 12px; padding: 16px 24px; max-width: fit-content; }
+  .stat-big { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--orange); line-height: 1; }
+  .stat-label { font-size: .8rem; color: var(--muted); }
+  #slide6 { background: var(--navy-mid); }
+  .workflow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 10px; max-width: 1100px; position: relative; }
+  .workflow-steps::before { content: ''; position: absolute; top: 42px; left: calc(12.5% + 22px); right: calc(12.5% + 22px); height: 2px; background: linear-gradient(90deg, var(--orange), var(--orange-light)); z-index: 0; }
+  .workflow-step { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; position: relative; z-index: 1; }
+  .step-num { width: 56px; height: 56px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: var(--white); margin-bottom: 20px; box-shadow: 0 0 0 6px rgba(232,146,58,.15), 0 0 0 12px rgba(232,146,58,.06); }
+  .workflow-step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+  .workflow-step p { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+  .step-feature { font-size: .72rem; color: var(--orange); font-weight: 600; padding: 6px 12px; background: rgba(232,146,58,.08); border-radius: 8px; line-height: 1.4; text-align: center; }
+  .workflow-footer { display: flex; align-items: center; gap: 16px; margin-top: 30px; background: rgba(232,146,58,.08); border: 1px solid rgba(232,146,58,.2); border-radius: 12px; padding: 14px 22px; max-width: fit-content; }
+  #slide8 { background: var(--navy); }
+  .intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 980px; margin-top: 10px; }
+  .intel-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; display: grid; grid-template-columns: auto 1fr; gap: 0 16px; align-items: start; transition: border-color .25s; }
+  .intel-card:hover { border-color: rgba(232,146,58,.3); }
+  .intel-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(232,146,58,.12); border: 1px solid rgba(232,146,58,.2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; grid-row: span 3; }
+  .intel-card h3 { font-size: .95rem; font-weight: 600; margin-bottom: 3px; }
+  .intel-tech { font-size: .72rem; color: var(--orange); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .intel-card p { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+  .intel-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; grid-column: 2; }
+  .itag { font-size: .68rem; padding: 3px 9px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: var(--muted); }
+  .intel-stat { grid-column: 2; margin-top: 10px; display: flex; gap: 16px; }
+  .intel-stat-item { display: flex; flex-direction: column; }
+  .intel-stat-item span { font-size: .68rem; color: var(--muted); }
+  .intel-stat-item strong { font-size: .85rem; color: var(--orange); font-weight: 600; }
+  .intel-footer { margin-top: 24px; display: flex; align-items: center; gap: 16px; background: rgba(232,146,58,.08); border: 1px solid rgba(232,146,58,.2); border-radius: 12px; padding: 14px 22px; max-width: fit-content; }
+  #slide10 { background: var(--navy-mid); }
+  .dashboard-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 10px; max-width: 1100px; align-items: start; }
+  .dashboard-features { display: flex; flex-direction: column; gap: 14px; }
+  .dash-feature { display: flex; gap: 16px; align-items: flex-start; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; transition: border-color .25s; }
+  .dash-feature:hover { border-color: rgba(232,146,58,.25); }
+  .dash-icon { width: 38px; height: 38px; min-width: 38px; border-radius: 10px; background: rgba(232,146,58,.12); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .dash-feature h4 { font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+  .dash-feature p { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+  .dashboard-interactive { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 22px; }
+  .di-title { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .interactive-features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .if-item { display: flex; align-items: center; gap: 10px; font-size: .82rem; color: var(--muted); }
+  .if-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); min-width: 7px; }
+  .insight-box { background: rgba(232,146,58,.08); border: 1px solid rgba(232,146,58,.2); border-radius: 10px; padding: 14px; font-size: .8rem; color: var(--orange); font-weight: 500; text-align: center; }
+  #slide11 { background: var(--navy); }
+  .outputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1100px; margin-top: 10px; }
+  .output-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: border-color .25s, transform .25s; }
+  .output-card:hover { border-color: rgba(232,146,58,.3); transform: translateY(-3px); }
+  .output-header { display: flex; align-items: center; gap: 12px; }
+  .output-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(232,146,58,.12); border: 1px solid rgba(232,146,58,.2); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+  .output-header-text h3 { font-size: 1rem; font-weight: 600; }
+  .output-header-text span { font-size: .72rem; color: var(--orange); font-weight: 600; }
+  .output-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+  .output-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .output-list li { display: flex; gap: 8px; font-size: .78rem; color: var(--muted); }
+  .output-list li span:first-child { color: var(--orange); font-weight: 600; min-width: 14px; }
+  .output-badge { margin-top: auto; padding: 7px 14px; background: rgba(232,146,58,.08); border: 1px solid rgba(232,146,58,.2); border-radius: 8px; font-size: .75rem; color: var(--orange); font-weight: 600; text-align: center; }
+  #slide12 { background: linear-gradient(135deg, #060e1a 0%, var(--navy) 60%, #101e35 100%); align-items: center; text-align: center; }
+  .closing-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.1; max-width: 700px; margin-bottom: 16px; }
+  .closing-title span { color: var(--orange); }
+  .closing-sub { color: var(--muted); font-size: .95rem; max-width: 560px; line-height: 1.6; margin-bottom: 50px; }
+  .closing-stats { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+  .closing-stat { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 160px; transition: border-color .25s; }
+  .closing-stat:hover { border-color: rgba(232,146,58,.3); }
+  .closing-stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--orange); line-height: 1; }
+  .closing-stat-label { font-size: .75rem; color: var(--muted); text-align: center; line-height: 1.4; }
+  .closing-credit { font-size: .8rem; color: var(--muted); }
+  .closing-credit strong { color: var(--orange); }
+  .divider { width: 48px; height: 3px; background: var(--orange); border-radius: 2px; margin: 10px 0 20px; }
+  html { scroll-behavior: smooth; }
+  @media (max-width: 768px) { section { padding: 90px 24px 50px; } nav { padding: 12px 24px; } .nav-links { display: none; } .agenda-grid, .pain-grid, .workflow-steps, .intel-grid, .dashboard-layout, .outputs-grid { grid-template-columns: 1fr; } .workflow-steps::before { display: none; } .hero-orb { display: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  section > * { animation: fadeUp .5s ease both; }
+  section > *:nth-child(2) { animation-delay: .1s; }
+  section > *:nth-child(3) { animation-delay: .2s; }
+  section > *:nth-child(4) { animation-delay: .3s; }
+  section > *:nth-child(5) { animation-delay: .4s; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">CSA Dashboard</div>
+  <ul class="nav-links">
+    <li><a href="#slide1">Home</a></li>
+    <li><a href="#slide2">Agenda</a></li>
+    <li><a href="#slide4">Problem</a></li>
+    <li><a href="#slide6">Workflow</a></li>
+    <li><a href="#slide8">Intelligence</a></li>
+    <li><a href="#slide10">Impact</a></li>
+    <li><a href="#slide12">Summary</a></li>
+  </ul>
+</nav>
+<section id="slide1" class="bg-dots">
+  <div class="hero-tag">Internal Audit Technology</div>
+  <h1 class="hero-title">CSA Dashboard<br><span>&amp; Analytics Tool</span></h1>
+  <p class="hero-sub">Automated, Offline Control Self-Assessment Analysis</p>
+  <div class="hero-badges">
+    <div class="badge"><span class="badge-icon">🔒</span> 100% Data Privacy</div>
+    <div class="badge"><span class="badge-icon">⚡</span> Offline Processing</div>
+    <div class="badge"><span class="badge-icon">🤖</span> Automated Intelligence</div>
+  </div>
+  <p class="hero-credit">Designed &amp; Developed by <strong>Srinathsai.D</strong></p>
+  <div class="hero-orb"></div>
+</section>
+<section id="slide2" class="bg-grid">
+  <div class="section-header"><p class="section-label">Overview</p><h2 class="section-title">Presentation Agenda</h2><div class="divider"></div></div>
+  <div class="agenda-grid">
+    <div class="agenda-card"><div class="agenda-num">01</div><h3>The Problem</h3><p>Manual CSA analysis creates data overload, time-intensive mapping, and static reporting limitations</p></div>
+    <div class="agenda-card"><div class="agenda-num">02</div><h3>How It Works</h3><p>Four-step workflow: Upload, Filter, Analyze, Export — designed for simplicity and speed</p></div>
+    <div class="agenda-card"><div class="agenda-num">03</div><h3>Built-In Intelligence</h3><p>Automated repeat detection, smart categorization, root cause analysis, and MoM tracking</p></div>
+    <div class="agenda-card"><div class="agenda-num">04</div><h3>Business Impact</h3><p>Interactive dashboard, 1-click Excel deliverables, sharable HTML, and complete data privacy</p></div>
+  </div>
+  <div class="agenda-footer"><div class="agenda-stat"><span>Estimated Time</span><strong>15 minutes</strong></div><div class="agenda-stat"><span>Key Takeaway</span><strong>From hours to seconds</strong></div></div>
+</section>
+<section id="slide3" class="chapter-slide bg-dots">
+  <p class="chapter-label">Chapter 01</p><div class="chapter-number">01</div><h2 class="chapter-title">The Problem</h2><p class="chapter-subtitle">Manual CSA Analysis Challenges</p>
+  <div class="chapter-tags"><span class="ctag ctag-orange">Inefficient</span><span class="ctag ctag-white">Time-Consuming</span><span class="ctag ctag-white">Limited Insights</span></div>
+</section>
+<section id="slide4" class="bg-grid">
+  <div class="section-header"><p class="section-label">The Problem</p><h2 class="section-title">Three Critical Pain Points</h2><div class="divider"></div></div>
+  <div class="pain-grid">
+    <div class="pain-card"><div class="pain-icon">📊</div><h3>Data Overload</h3><p>Analyzing thousands of rows of Control Self-Assessment data across multiple regions and stores is highly manual and error-prone.</p><ul class="pain-bullets"><li>Manual data processing</li><li>Cross-region complexity</li><li>Multiple store locations</li></ul><div class="pain-impact">Impact: Increased risk of human error and oversight</div></div>
+    <div class="pain-card"><div class="pain-icon">⏱️</div><h3>Time-Intensive Mapping</h3><p>Manually identifying "Repeat" vs. "New" failures and categorizing root causes takes hours of valuable auditor time every month.</p><ul class="pain-bullets"><li>Hours of manual review</li><li>Repeat failure tracking</li><li>Root cause categorization</li></ul><div class="pain-impact">Impact: Reduced time for strategic analysis</div></div>
+    <div class="pain-card"><div class="pain-icon">📉</div><h3>Static Reporting</h3><p>Traditional Excel summaries lack interactive drill-down capabilities for stakeholders to quickly spot high-risk locations and trends.</p><ul class="pain-bullets"><li>No interactive features</li><li>Limited drill-down</li><li>Difficult trend spotting</li></ul><div class="pain-impact">Impact: Delayed decision-making</div></div>
+  </div>
+  <div class="current-state"><div class="stat-big">4–6 hrs</div><div class="stat-label">Auditors spend 4–6 hours per analysis cycle on manual tasks</div></div>
+</section>
+<section id="slide5" class="chapter-slide bg-dots">
+  <p class="chapter-label">Chapter 02</p><div class="chapter-number">02</div><h2 class="chapter-title">How It Works</h2><p class="chapter-subtitle">The Auditor's Workflow</p>
+  <div class="chapter-tags"><span class="ctag ctag-orange">Simple</span><span class="ctag ctag-white">Fast</span><span class="ctag ctag-white">Automated</span></div>
+</section>
+<section id="slide6" class="bg-grid">
+  <div class="section-header"><p class="section-label">How It Works</p><h2 class="section-title">Four-Step Workflow</h2><p class="section-sub">Designed for simplicity and speed — from upload to export in minutes</p></div>
+  <div class="workflow-steps">
+    <div class="workflow-step"><div class="step-num">1</div><h3>Upload</h3><p>Drop raw Excel workbook with CSA and Failed_PM sheets</p><div class="step-feature">Drag-and-drop interface, no installation required</div></div>
+    <div class="workflow-step"><div class="step-num">2</div><h3>Filter</h3><p>Auto-identify SBUs and select target for analysis</p><div class="step-feature">Automatic SBU detection from data structure</div></div>
+    <div class="workflow-step"><div class="step-num">3</div><h3>Analyze</h3><p>Process data in seconds, calculate rates, populate dashboard</p><div class="step-feature">Real-time calculations and visualizations</div></div>
+    <div class="workflow-step"><div class="step-num">4</div><h3>Export</h3><p>One-click download of Excel report or HTML dashboard</p><div class="step-feature">Multiple format options for different stakeholders</div></div>
+  </div>
+  <div class="workflow-footer"><div class="stat-big">&lt;2 min</div><div class="stat-label">Total Processing Time:<br>Under 2 minutes from upload to export</div></div>
+</section>
+<section id="slide7" class="chapter-slide bg-dots">
+  <p class="chapter-label">Chapter 03</p><div class="chapter-number">03</div><h2 class="chapter-title">Built-In Audit<br>Intelligence</h2><p class="chapter-subtitle">Automated Analysis Features</p>
+  <div class="chapter-tags"><span class="ctag ctag-orange">Smart</span><span class="ctag ctag-white">Automated</span><span class="ctag ctag-white">Intelligent</span></div>
+</section>
+<section id="slide8" class="bg-grid">
+  <div class="section-header"><p class="section-label">Built-In Audit Intelligence</p><h2 class="section-title">Five Intelligence Capabilities</h2><p class="section-sub">What the tool does automatically so the auditor doesn't have to</p></div>
+  <div class="intel-grid">
+    <div class="intel-card"><div class="intel-icon">🔁</div><h3>Repeat vs. New Detection</h3><div class="intel-tech">Automatic cross-referencing</div><p>Automatically cross-references current failures against the previous month's Failed_PM sheet to flag repeat offenders and track new issues.</p><div class="intel-stat"><div class="intel-stat-item"><span>Time Saved</span><strong>45 min</strong></div><div class="intel-stat-item"><span>Accuracy</span><strong>100%</strong></div></div></div>
+    <div class="intel-card"><div class="intel-icon">🗂️</div><h3>Smart Categorization</h3><div class="intel-tech">Risk bucket mapping</div><p>Scans control checkpoints and maps them into key risk buckets: Statutory Compliance, EHS (Health &amp; Safety), and Operations.</p><div class="intel-tags"><span class="itag">Compliance</span><span class="itag">EHS</span><span class="itag">Operations</span></div></div>
+    <div class="intel-card"><div class="intel-icon">🧠</div><h3>Root Cause Analysis</h3><div class="intel-tech">NLP keyword logic</div><p>Uses keyword logic (NLP) to auto-classify missing reasons into categories: Discipline, System, Process, External, or RO/CO.</p><div class="intel-tags"><span class="itag">Discipline</span><span class="itag">System</span><span class="itag">Process</span><span class="itag">External</span><span class="itag">RO/CO</span></div></div>
+    <div class="intel-card"><div class="intel-icon">📈</div><h3>Month-over-Month Tracking</h3><div class="intel-tech">Instant calculations</div><p>Instantly calculates changes in response rates and failure percentages compared to the previous reporting period for trend analysis.</p><div class="intel-tags"><span class="itag">Trend Analysis</span><span class="itag">MoM Comparison</span></div></div>
+  </div>
+  <div class="intel-footer"><div class="stat-big">3+ hrs</div><div class="stat-label">Total Automation: Eliminates 3+ hours of manual categorization and analysis</div></div>
+</section>
+<section id="slide9" class="chapter-slide bg-dots">
+  <p class="chapter-label">Chapter 04</p><div class="chapter-number">04</div><h2 class="chapter-title">Business Impact</h2><p class="chapter-subtitle">Efficiency &amp; Stakeholder Visibility</p>
+  <div class="chapter-tags"><span class="ctag ctag-orange">Efficient</span><span class="ctag ctag-white">Visible</span><span class="ctag ctag-white">Impactful</span></div>
+</section>
+<section id="slide10" class="bg-grid">
+  <div class="section-header"><p class="section-label">Business Impact</p><h2 class="section-title">Interactive Dashboard UI</h2><p class="section-sub">Dynamic visualizations for quick identification of problem areas and trends</p></div>
+  <div class="dashboard-layout">
+    <div class="dashboard-features">
+      <div class="dash-feature"><div class="dash-icon">📊</div><div><h4>Dynamic Visual KPIs</h4><p>Real-time key performance indicators displaying response rates, failure percentages, and compliance scores at a glance.</p></div></div>
+      <div class="dash-feature"><div class="dash-icon">🗺️</div><div><h4>Regional Treemaps</h4><p>Hierarchical visualization showing performance distribution across regions, clusters, and individual stores with color-coded risk levels.</p></div></div>
+      <div class="dash-feature"><div class="dash-icon">🔥</div><div><h4>Correlation Heatmaps</h4><p>Visual correlation analysis between failure categories and locations to identify systemic issues and patterns.</p></div></div>
+      <div class="dash-feature"><div class="dash-icon">🏆</div><div><h4>Top 15 / Bottom 10 Rankings</h4><p>Performance leaderboards highlighting best and worst performing stores for targeted intervention and recognition.</p></div></div>
+    </div>
+    <div class="dashboard-interactive">
+      <div class="di-title">Interactive Features</div>
+      <div class="interactive-features">
+        <div class="if-item"><div class="if-dot"></div>Click-to-drill-down on any metric</div>
+        <div class="if-item"><div class="if-dot"></div>Filter by region, cluster, or category</div>
+        <div class="if-item"><div class="if-dot"></div>Hover for detailed tooltips</div>
+        <div class="if-item"><div class="if-dot"></div>Export any view as image or data</div>
+      </div>
+      <div class="insight-box">⚡ Spot high-risk locations in seconds, not hours</div>
+    </div>
+  </div>
+</section>
+<section id="slide11" class="bg-dots">
+  <div class="section-header"><p class="section-label">Business Impact</p><h2 class="section-title">Three Powerful Output Formats</h2><p class="section-sub">Maximizing efficiency and stakeholder visibility with flexible deliverables</p></div>
+  <div class="outputs-grid">
+    <div class="output-card"><div class="output-header"><div class="output-icon">📋</div><div class="output-header-text"><h3>1-Click Excel</h3><span>Audit-Ready Report</span></div></div><p class="output-desc">Comprehensive, formatted Excel file with 5 structured tabs for complete audit documentation.</p><ul class="output-list"><li><span>1</span><span>Response % summary</span></li><li><span>2</span><span>Region-level breakdown</span></li><li><span>3</span><span>Stores under 100% compliance</span></li><li><span>4</span><span>Detailed Failed Tasks tracker</span></li><li><span>5</span><span>Failure Matrix (Cluster vs. Category)</span></li></ul><div class="output-badge">Formatted &amp; ready to share</div></div>
+    <div class="output-card"><div class="output-header"><div class="output-icon">🌐</div><div class="output-header-text"><h3>Sharable HTML</h3><span>Interactive Dashboard</span></div></div><p class="output-desc">Lightweight, interactive HTML file that management can open in any browser without special software or internet.</p><ul class="output-list"><li><span>✓</span><span>Works offline, no installation</span></li><li><span>✓</span><span>All interactive features included</span></li><li><span>✓</span><span>Email-friendly file size</span></li><li><span>✓</span><span>Cross-platform compatible</span></li><li><span>✓</span><span>Mobile-responsive design</span></li></ul><div class="output-badge">Share via email or file share</div></div>
+    <div class="output-card"><div class="output-header"><div class="output-icon">🔒</div><div class="output-header-text"><h3>100% Data Privacy</h3><span>Local Processing</span></div></div><p class="output-desc">Everything runs locally on the auditor's machine. Zero data leaves the network, ensuring complete confidentiality.</p><ul class="output-list"><li><span>✓</span><span>No cloud storage required</span></li><li><span>✓</span><span>No internet connection needed</span></li><li><span>✓</span><span>No third-party servers</span></li><li><span>✓</span><span>Compliant with data policies</span></li><li><span>✓</span><span>Full audit trail control</span></li></ul><div class="output-badge">Enterprise-grade security</div></div>
+  </div>
+  <div style="margin-top:24px; display:flex; align-items:center; gap:14px; background:rgba(232,146,58,.08); border:1px solid rgba(232,146,58,.2); border-radius:12px; padding:14px 22px; max-width:fit-content;">
+    <div class="stat-big">&lt;30 sec</div><div class="stat-label">One-Click Export: All three formats generated simultaneously in under 30 seconds</div>
+  </div>
+</section>
+<section id="slide12" class="bg-dots">
+  <h2 class="closing-title">Transform Your<br><span>Audit Process</span></h2>
+  <p class="closing-sub">From hours of manual analysis to seconds of automated insight. Empower your auditors with intelligent tools that deliver accuracy, efficiency, and complete data privacy.</p>
+  <div class="closing-stats">
+    <div class="closing-stat"><div class="closing-stat-value">4-6 hrs<br><span style="font-size:.9rem; color: var(--muted);">→</span><br>&lt;2 min</div><div class="closing-stat-label">Analysis Time<br>Reduction</div></div>
+    <div class="closing-stat"><div class="closing-stat-value">100%</div><div class="closing-stat-label">Automated<br>Intelligence</div></div>
+    <div class="closing-stat"><div class="closing-stat-value">100%</div><div class="closing-stat-label">Data<br>Privacy</div></div>
+    <div class="closing-stat"><div class="closing-stat-value">3×</div><div class="closing-stat-label">Stakeholder<br>Visibility</div></div>
+  </div>
+  <p class="closing-credit">Designed &amp; Developed by <strong>Srinathsai.D</strong></p>
+</section>
+</body>
+</html>

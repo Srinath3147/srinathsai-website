@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCP v9 — Statutory Compliance Playbook · GRC Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1117;
+    --paper: #faf9f6;
+    --cream: #f2efea;
+    --accent: #c0392b;
+    --accent2: #1a3a5c;
+    --gold: #b8860b;
+    --muted: #6b7280;
+    --border: #ddd8cc;
+    --green: #1a6b3c;
+    --amber: #c07000;
+    --red: #c0392b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(250,249,246,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink);
+  }
+  .nav-brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; background: var(--accent);
+    color: #fff; padding: 3px 8px; border-radius: 2px;
+    letter-spacing: .06em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 7rem 4rem 5rem;
+    background: var(--ink);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 20%, rgba(192,57,43,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 10% 90%, rgba(26,58,92,0.4) 0%, transparent 60%);
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1; color: #fff;
+    position: relative;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em {
+    font-style: italic; color: rgba(192,57,43,0.85);
+  }
+  .hero-sub {
+    font-size: 15px; color: rgba(255,255,255,0.55);
+    max-width: 520px; position: relative;
+    margin-bottom: 3rem; line-height: 1.7;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; position: relative;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .hero-stat { }
+  .hero-stat .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem; color: #fff; display: block;
+    line-height: 1;
+  }
+  .hero-stat .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-top: 4px;
+  }
+  .hero-slide-num {
+    position: absolute; top: 7rem; right: 4rem;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(6rem, 15vw, 14rem);
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ── SECTION WRAPPERS ── */
+  section { padding: 5rem 4rem; border-bottom: 1px solid var(--border); }
+  section:nth-child(even) { background: var(--cream); }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; max-width: 80px;
+    height: 1px; background: var(--accent); opacity: .4;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.1; margin-bottom: 1.5rem;
+  }
+  .section-sub {
+    font-size: 15px; color: var(--muted);
+    max-width: 620px; line-height: 1.75;
+    margin-bottom: 3rem;
+  }
+
+  /* ── EXECUTIVE SUMMARY ── */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .summary-cell {
+    background: var(--paper); padding: 2rem 1.5rem;
+  }
+  .summary-cell .big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem; color: var(--accent2);
+    line-height: 1; display: block;
+  }
+  .summary-cell h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted); margin: .5rem 0 .75rem;
+  }
+  .summary-cell p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .info-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem; margin-top: 2rem;
+  }
+  .info-block h5 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: .5rem;
+  }
+  .info-block p { font-size: 14px; line-height: 1.65; }
+
+  /* ── BRANDS ── */
+  .brands-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .brand-card {
+    border: 1px solid var(--border);
+    padding: 1.75rem; background: var(--paper);
+    position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .brand-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.08); }
+  .brand-card .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; margin-bottom: .25rem;
+  }
+  .brand-card .brand-emp {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .12em;
+    color: var(--accent); margin-bottom: .75rem;
+  }
+  .brand-card .brand-type {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--muted); margin-bottom: .75rem;
+  }
+  .brand-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .brand-accent {
+    position: absolute; top: 0; right: 0;
+    width: 4px; height: 100%;
+  }
+  .brand-card:nth-child(1) .brand-accent { background: #6b21a8; }
+  .brand-card:nth-child(2) .brand-accent { background: #0369a1; }
+  .brand-card:nth-child(3) .brand-accent { background: #b45309; }
+  .brand-card:nth-child(4) .brand-accent { background: #15803d; }
+  .brand-card:nth-child(5) .brand-accent { background: var(--accent); }
+
+  .use-case-box {
+    margin-top: 2.5rem; background: var(--ink);
+    color: #fff; padding: 2rem;
+    border-left: 4px solid var(--accent);
+  }
+  .use-case-box .uc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: .75rem;
+  }
+  .use-case-box p { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.8); }
+
+  /* ── SHI TABLE ── */
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 1.5rem;
+    font-size: 13px;
+  }
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    padding: .75rem 1rem; text-align: left;
+    border-bottom: 2px solid var(--ink);
+    color: var(--muted);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: rgba(0,0,0,.02); }
+  tbody td { padding: .85rem 1rem; vertical-align: middle; }
+  .shi-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    padding: 3px 10px; display: inline-block; border-radius: 2px;
+  }
+  .shi-compliant { background: rgba(22,101,52,.1); color: #15803d; }
+  .shi-solid { background: rgba(124,45,18,.08); color: #92400e; }
+  .shi-typical { background: rgba(194,65,12,.1); color: #c2410c; }
+  .shi-struggling { background: rgba(192,57,43,.12); color: var(--accent); }
+  .shi-crisis { background: rgba(127,29,29,.15); color: #7f1d1d; }
+
+  /* ── LAWS GRID ── */
+  .laws-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: .75rem;
+  }
+  .law-pill {
+    border: 1px solid var(--border); padding: .75rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper);
+    transition: border-color .2s;
+  }
+  .law-pill:hover { border-color: var(--accent2); }
+  .law-name { font-size: 13px; font-weight: 500; }
+  .law-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted);
+  }
+  .rw-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-left: .5rem;
+  }
+  .rw5 { background: var(--accent); }
+  .rw4 { background: var(--amber); }
+  .rw3 { background: var(--green); }
+
+  /* ── TOOLS SIDEBAR MAP ── */
+  .sidebar-map {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .sidebar-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1.25rem; border: 1px solid var(--border);
+    background: var(--paper);
+    transition: border-color .2s;
+  }
+  .sidebar-item:hover { border-color: var(--accent2); }
+  .sidebar-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .sidebar-item .s-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--accent); display: block;
+    margin-bottom: 2px; letter-spacing: .1em;
+  }
+  .sidebar-item h4 { font-size: 14px; font-weight: 600; }
+  .sidebar-item .s-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; background: var(--accent); color: #fff;
+    padding: 2px 6px; border-radius: 1px; margin-left: 6px;
+    letter-spacing: .06em; vertical-align: middle;
+  }
+
+  /* ── GRC MODULES ── */
+  .grc-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .grc-card {
+    border: 1px solid var(--border); padding: 1.75rem;
+    background: var(--paper); position: relative;
+  }
+  .grc-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+  .grc-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; background: var(--accent2); color: #fff;
+    padding: 2px 7px; border-radius: 1px;
+  }
+  .grc-card h4 { font-size: 15px; font-weight: 600; margin-bottom: .5rem; }
+  .grc-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  /* ── RCM TABLE ── */
+  .rcm-risk { color: var(--accent); font-weight: 600; }
+  .rcm-e { color: var(--green); font-weight: 600; }
+  .rcm-pe { color: var(--amber); font-weight: 600; }
+
+  /* ── KRI ── */
+  .kri-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .kri-card {
+    border: 1px solid var(--border); padding: 1.25rem;
+    background: var(--paper);
+  }
+  .kri-card .kri-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted); margin-bottom: .4rem;
+  }
+  .kri-card .kri-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; line-height: 1; margin-bottom: .3rem;
+  }
+  .kri-card .kri-name { font-size: 13px; color: var(--muted); }
+  .kri-ok .kri-val { color: var(--green); }
+  .kri-warn .kri-val { color: var(--amber); }
+  .kri-bad .kri-val { color: var(--accent); }
+
+  /* ── HEAT MAP ── */
+  .heat-map-wrap { overflow-x: auto; }
+  .heat-map {
+    display: grid; grid-template-columns: auto repeat(5, 60px);
+    gap: 3px; width: fit-content;
+  }
+  .heat-map .axis-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 8px;
+    color: var(--muted);
+  }
+  .heat-map .axis-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; text-align: center; color: var(--muted);
+    padding: 4px 0;
+  }
+  .hcell {
+    width: 60px; height: 50px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600;
+    color: #fff; border-radius: 2px;
+  }
+
+  /* ── TOOL INVENTORY ── */
+  .inv-section { margin-bottom: 2rem; }
+  .inv-section h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--accent2); border-bottom: 1px solid var(--border);
+    padding-bottom: .5rem; margin-bottom: 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .inv-section h4 span {
+    background: var(--accent2); color: #fff;
+    font-size: 10px; padding: 2px 8px; border-radius: 1px;
+  }
+  .inv-tools {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+  }
+  .inv-tool {
+    font-size: 12px; padding: 4px 10px;
+    border: 1px solid var(--border); border-radius: 2px;
+    background: var(--paper); color: var(--ink);
+  }
+
+  /* ── RHYTHM TABLE ── */
+  .freq-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 2px 8px; border-radius: 2px;
+    display: inline-block;
+  }
+  .freq-daily { background: rgba(192,57,43,.1); color: var(--accent); }
+  .freq-weekly { background: rgba(0,0,0,.06); color: var(--ink); }
+  .freq-monthly { background: rgba(26,58,92,.1); color: var(--accent2); }
+  .freq-quarterly { background: rgba(26,107,60,.1); color: var(--green); }
+  .freq-annual { background: rgba(184,134,11,.1); color: var(--gold); }
+  .freq-adhoc { background: rgba(100,100,100,.08); color: var(--muted); }
+
+  /* ── ROLES ── */
+  .roles-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .role-card {
+    border: 1px solid var(--border); padding: 1.75rem;
+    background: var(--paper);
+  }
+  .role-card h4 { font-size: 16px; font-weight: 600; margin-bottom: .25rem; }
+  .role-card .role-desc { font-size: 13px; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+  .role-tools {
+    display: flex; flex-wrap: wrap; gap: .4rem;
+  }
+  .role-tool {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 2px 7px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 2px; color: var(--ink);
+  }
+
+  /* ── BUSINESS CASE ── */
+  .biz-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .biz-card {
+    background: var(--ink); color: #fff; padding: 2rem;
+  }
+  .biz-card .biz-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem; color: #fff; display: block; line-height: 1;
+    margin-bottom: .5rem;
+  }
+  .biz-card h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    color: rgba(255,255,255,.5); margin-bottom: .75rem;
+  }
+  .biz-card p { font-size: 13px; color: rgba(255,255,255,.65); line-height: 1.65; }
+
+  /* ── PEER COMPARE ── */
+  .compare-table th { background: var(--ink); color: #fff; }
+  .compare-table .col-us { color: var(--green); font-weight: 600; }
+  .compare-table .col-them { color: var(--muted); }
+
+  /* ── CONTROLS ── */
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .control-card {
+    border: 1px solid var(--border); padding: 1.75rem;
+    background: var(--paper); display: flex; gap: 1rem;
+  }
+  .control-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem; color: var(--accent); line-height: 1;
+    flex-shrink: 0; min-width: 2.5rem;
+  }
+  .control-card h4 { font-size: 15px; font-weight: 600; margin-bottom: .4rem; }
+  .control-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  /* ── CLOSING ── */
+  .closing {
+    background: var(--ink); color: #fff;
+    min-height: 60vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 6rem 4rem;
+    border-bottom: none;
+    position: relative; overflow: hidden;
+  }
+  .closing::before {
+    content: 'V9';
+    position: absolute; right: 3rem; bottom: 2rem;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(8rem, 20vw, 18rem);
+    color: rgba(255,255,255,.03); line-height: 1;
+    user-select: none;
+  }
+  .closing .section-label { color: rgba(255,255,255,.4); }
+  .closing .section-label::after { background: rgba(255,255,255,.2); }
+  .closing h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.1; color: #fff; margin-bottom: 1.5rem; position: relative;
+  }
+  .closing p { font-size: 15px; color: rgba(255,255,255,.55); max-width: 500px; position: relative; line-height: 1.75; }
+  .brand-list {
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    margin-top: 3rem; position: relative;
+  }
+  .brand-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: rgba(255,255,255,.35);
+    padding-bottom: .25rem;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    section { padding: 3.5rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 3.5rem; }
+    .hero-slide-num { right: 1.5rem; }
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero h1 { animation: fadeUp .9s ease both; }
+  .hero-sub { animation: fadeUp .9s .15s ease both; }
+  .hero-stats { animation: fadeUp .9s .3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand"><span>SCP</span> · v9.0 · GRC Edition</div>
+  <div class="nav-links">
+    <a href="#summary">Summary</a>
+    <a href="#laws">Laws</a>
+    <a href="#grc">GRC</a>
+    <a href="#tools">Tools</a>
+    <a href="#roles">Roles</a>
+    <a href="#biz">Business Case</a>
+  </div>
+  <span class="nav-badge">CONFIDENTIAL</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-slide-num">01</div>
+  <div class="hero-eyebrow">SAI GROUP · INTERNAL AUDIT · V9.0 · GRC EDITION</div>
+  <h1>Statutory<br>Compliance<br><em>Playbook</em></h1>
+  <p class="hero-sub">A field-by-field walkthrough of the v9 GRC Edition — 56 tools, 11 sections, the complete operating manual for Sai Group's Internal Audit function.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="num">25</span><span class="label">Indian Laws Mapped</span></div>
+    <div class="hero-stat"><span class="num">144</span><span class="label">Assessment Questions</span></div>
+    <div class="hero-stat"><span class="num">141</span><span class="label">Citations</span></div>
+    <div class="hero-stat"><span class="num">56</span><span class="label">Tools</span></div>
+    <div class="hero-stat"><span class="num">7</span><span class="label">GRC Modules · New</span></div>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<section id="summary">
+  <div class="section-label">02 / 32 · Executive Summary</div>
+  <h2 class="section-title">One artefact.<br>Every stakeholder.</h2>
+  <p class="section-sub">A self-contained, offline-capable HTML tool that turns statutory compliance into a guided, evidence-linked workflow. Any laptop browser. No server, no IT setup, no licensing fees.</p>
+
+  <div class="summary-grid">
+    <div class="summary-cell">
+      <span class="big">25</span>
+      <h4>Indian Laws Mapped</h4>
+      <p>Every Sai Group-relevant statute — labour, tax, safety, licences, consumer, emerging — covered by question and citation.</p>
+    </div>
+    <div class="summary-cell">
+      <span class="big">144</span>
+      <h4>Assessment Questions</h4>
+      <p>Each with citation, risk weight, inspector tip, and Y/P/N + numeric/date/text capture.</p>
+    </div>
+    <div class="summary-cell">
+      <span class="big">32</span>
+      <h4>Indian States</h4>
+      <p>State-aware applicability for Professional Tax, LWF, S&E variations and Fire Service Acts.</p>
+    </div>
+    <div class="summary-cell">
+      <span class="big">₹0</span>
+      <h4>Licensing Cost</h4>
+      <p>SAP-style GRC suite at zero licensing cost. Deploys in 30 seconds from any browser.</p>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-block"><h5>Who It Serves</h5><p>Internal Audit, Risk Committee, Audit Committee, Board, DPO, Store & Regional Heads — one artefact, role-filtered views.</p></div>
+    <div class="info-block"><h5>Where It Runs</h5><p>Any laptop browser. No server, no IT setup, no licensing fees. Deploys in 30 seconds.</p></div>
+    <div class="info-block"><h5>What's New in V9</h5><p>SAP-style GRC suite — RCM, CAPA, KRI, Heat Map, 3LoD, CCM, SoD — at zero licensing cost.</p></div>
+  </div>
+</section>
+
+<!-- OPERATING STRUCTURE -->
+<section id="brands">
+  <div class="section-label">03 / 32 · Operating Structure</div>
+  <h2 class="section-title">Five brands.<br>One engine.</h2>
+  <p class="section-sub">The applicability engine reads the brand + store profile and auto-derives only the laws that apply — a Tarang specialty store gets a different scope than an Apex Retail flagship.</p>
+
+  <div class="brands-grid">
+    <div class="brand-card">
+      <div class="brand-accent"></div>
+      <div class="brand-name">Vasthra</div>
+      <div class="brand-emp">60–110 Employees</div>
+      <div class="brand-type">Lifestyle Anchor · Apparel</div>
+      <p>Largest stores; full LM apparel rules; crèche mandates kick in at 50+.</p>
+    </div>
+    <div class="brand-card">
+      <div class="brand-accent"></div>
+      <div class="brand-name">Casa Living</div>
+      <div class="brand-emp">40–80 Employees</div>
+      <div class="brand-type">Home Centre · Furniture</div>
+      <p>Mid-format; EPR for plastic packaging; landlord matrix critical.</p>
+    </div>
+    <div class="brand-card">
+      <div class="brand-accent"></div>
+      <div class="brand-name">Tarang</div>
+      <div class="brand-emp">20–50 Employees</div>
+      <div class="brand-type">Specialty · Youth Casuals</div>
+      <p>Small format; selective ESI/PF; PPL/IPRS music critical.</p>
+    </div>
+    <div class="brand-card">
+      <div class="brand-accent"></div>
+      <div class="brand-name">Sangam Mart</div>
+      <div class="brand-emp">50–100 Employees</div>
+      <div class="brand-type">Family Department Store</div>
+      <p>Multi-category; FSSAI food, Legal Met, DPDP loyalty all active.</p>
+    </div>
+    <div class="brand-card">
+      <div class="brand-accent"></div>
+      <div class="brand-name">Apex Retail</div>
+      <div class="brand-emp">80–220 Employees</div>
+      <div class="brand-type">Premium Department Store</div>
+      <p>Standing Orders at 100+/300+; full GRC scope.</p>
+    </div>
+  </div>
+
+  <div class="use-case-box">
+    <div class="uc-label">Use Case · Apex Retail Mumbai 220-Emp Store</div>
+    <p>Four cascade alerts auto-fire: Crèche (Maternity §11A), Standing Orders (IR §28), Works Committee (IR §4), Grievance Committee (IR §14).</p>
+  </div>
+</section>
+
+<!-- SHI -->
+<section id="shi">
+  <div class="section-label">04 / 32 · Store Health Index</div>
+  <h2 class="section-title">The single number<br>every store rolls up to.</h2>
+  <p class="section-sub">SHI is not a simple average. Each law carries a risk weight 1–5. Critical laws — Fire, POSH, DPDP, PF, Wages — carry weight 5. Above 85 = fully compliant.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>SHI Range</th><th>Status</th><th>Action Required</th><th>Inspector Risk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>85 – 100</strong></td><td><span class="shi-badge shi-compliant">Compliant</span></td><td>Maintain + document</td><td>Low — routine inspections only</td></tr>
+      <tr><td><strong>75 – 84</strong></td><td><span class="shi-badge shi-solid">Solid</span></td><td>Address 2–3 gaps within 30 days</td><td>Moderate — likely observations</td></tr>
+      <tr><td><strong>60 – 74</strong></td><td><span class="shi-badge shi-typical">Typical</span></td><td>Structured remediation plan needed</td><td>High — SCN or penalty risk</td></tr>
+      <tr><td><strong>40 – 59</strong></td><td><span class="shi-badge shi-struggling">Struggling</span></td><td>Urgent: 5+ critical gaps</td><td>Very high — closure notice possible</td></tr>
+      <tr><td><strong>0 – 39</strong></td><td><span class="shi-badge shi-crisis">Crisis</span></td><td>Immediate escalation to RM/COO</td><td>Critical — premises sealing risk</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 25 LAWS -->
+<section id="laws">
+  <div class="section-label">05 / 32 · The 25 Laws</div>
+  <h2 class="section-title">Every applicable<br>Indian retail statute.</h2>
+  <p class="section-sub">From Shops & Establishments to DPDP — weighted by risk. <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">● RW5 = Critical &nbsp; ● RW4 = High &nbsp; ● RW3 = Moderate</span></p>
+  <div class="laws-grid">
+    <div class="law-pill"><span class="law-name">Shops & Establishments</span><span class="law-code">SE</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">Code on Wages</span><span class="law-code">WAGES·2019</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">EPF / Social Security</span><span class="law-code">PF</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">ESIC</span><span class="law-code">ESI</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">POSH</span><span class="law-code">POSH·2013</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">Maternity Benefit</span><span class="law-code">MATERNITY·2017</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">Fire NOC & NBC</span><span class="law-code">FIRE·2016</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">DPDP Act</span><span class="law-code">DPDP·2023</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">Lift / Escalator</span><span class="law-code">LIFT</span><div class="rw-dot rw5"></div></div>
+    <div class="law-pill"><span class="law-name">Payment of Gratuity</span><span class="law-code">GRATUITY·1972</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Contract Labour / OSH</span><span class="law-code">CONTRACT·2020</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Industrial Relations Code</span><span class="law-code">IR·2020</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Professional Tax</span><span class="law-code">PROF_TAX</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">PCB Consent to Operate</span><span class="law-code">PCB</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Trade License</span><span class="law-code">TRADE</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">FSSAI Food Safety</span><span class="law-code">FSSAI</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">PSARA</span><span class="law-code">PSARA·2005</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">GST Registration</span><span class="law-code">GST</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Legal Metrology</span><span class="law-code">LEGAL_MET·2009</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Rights of PwD</span><span class="law-code">RPWD·2016</span><div class="rw-dot rw4"></div></div>
+    <div class="law-pill"><span class="law-name">Payment of Bonus</span><span class="law-code">BONUS·1965</span><div class="rw-dot rw3"></div></div>
+    <div class="law-pill"><span class="law-name">Labour Welfare Fund</span><span class="law-code">LWF</span><div class="rw-dot rw3"></div></div>
+    <div class="law-pill"><span class="law-name">Consumer Protection</span><span class="law-code">CONSUMER·2019</span><div class="rw-dot rw3"></div></div>
+    <div class="law-pill"><span class="law-name">Extended Producer Resp.</span><span class="law-code">EPR</span><div class="rw-dot rw3"></div></div>
+    <div class="law-pill"><span class="law-name">Copyright / PPL-IPRS</span><span class="law-code">COPYRIGHT·1957</span><div class="rw-dot rw3"></div></div>
+  </div>
+</section>
+
+<!-- TOOL LAYOUT -->
+<section id="sidebar">
+  <div class="section-label">06 / 32 · Tool Layout</div>
+  <h2 class="section-title">11 functional sections.</h2>
+  <p class="section-sub">Sections 1, 2, 3 are the core daily flow; 4 is the reference library; 5–11 are the specialist toolboxes.</p>
+  <div class="sidebar-map">
+    <div class="sidebar-item"><div class="sidebar-icon">🏠</div><div><span class="s-num">Section 01</span><h4>Assessment Wizard</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">📊</div><div><span class="s-num">Section 02</span><h4>Dashboards</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">⚠️</div><div><span class="s-num">Section 03</span><h4>Risk & GRC <span class="s-badge">★ NEW</span></h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">📜</div><div><span class="s-num">Section 04</span><h4>Statutory Library</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">🎯</div><div><span class="s-num">Section 05</span><h4>Audit Workflow</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">📦</div><div><span class="s-num">Section 06</span><h4>Evidence & Reports</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">🤝</div><div><span class="s-num">Section 07</span><h4>Vendor & Third-Party</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">📅</div><div><span class="s-num">Section 08</span><h4>Calendar & Operations</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">🤖</div><div><span class="s-num">Section 09</span><h4>AI Intelligence</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">🌍</div><div><span class="s-num">Section 10</span><h4>Specialty Compliance</h4></div></div>
+    <div class="sidebar-item"><div class="sidebar-icon">⚙️</div><div><span class="s-num">Section 11</span><h4>System & Data</h4></div></div>
+  </div>
+</section>
+
+<!-- ASSESSMENT WIZARD -->
+<section id="wizard">
+  <div class="section-label">07–09 / 32 · Section 1 — Assessment Wizard</div>
+  <h2 class="section-title">Five steps.<br>Auto-saving at every answer.</h2>
+  <p class="section-sub">The core engine for every store visit — Welcome → Profile → Applicable Laws → Assessment → Report.</p>
+  <div class="grc-grid">
+    <div class="grc-card"><span class="grc-badge">Step 01</span><span class="grc-icon">🏠</span><h4>Welcome</h4><p>Tool version, SHI distribution of saved stores, quick-access buttons. Start a new assessment or open the dashboard.</p></div>
+    <div class="grc-card"><span class="grc-badge">Step 02</span><span class="grc-icon">📋</span><h4>Store Profile</h4><p>Brand, state, employees, DG-set KVA, CCTV count, floors, feature flags. Drives every applicability decision.</p></div>
+    <div class="grc-card"><span class="grc-badge">Step 03</span><span class="grc-icon">📜</span><h4>Applicable Laws</h4><p>Auto-filtered law list with risk weight, penalty, personal liability, and the latest amendment per law.</p></div>
+    <div class="grc-card"><span class="grc-badge">Step 04</span><span class="grc-icon">✏️</span><h4>Assessment</h4><p>Up to 144 questions across applicable laws. Citation, risk, inspector tip, Y/P/N + evidence upload + tagged notes.</p></div>
+    <div class="grc-card"><span class="grc-badge">Step 05</span><span class="grc-icon">📄</span><h4>Report</h4><p>SHI gauge, critical-gap red flags, law-wise breakdown, expiry countdown, recommended actions, liability tree.</p></div>
+  </div>
+  <div class="use-case-box" style="margin-top:2rem;">
+    <div class="uc-label">Three Anti-Rubber-Stamp Safeguards</div>
+    <p>1. Inspector tips on every question. &nbsp; 2. Cross-Validation Engine flags logical impossibilities. &nbsp; 3. Photo evidence required on Doc-mandatory questions — answers without uploads flagged "unverified".</p>
+  </div>
+</section>
+
+<!-- RISK & GRC -->
+<section id="grc">
+  <div class="section-label">10–15 / 32 · Section 3 — Risk & GRC ★ New</div>
+  <h2 class="section-title">Seven SAP-style modules.<br>Zero licensing cost.</h2>
+  <p class="section-sub">The headline addition. The artefacts every Audit Committee, Risk Committee, and Board expect — at peer parity with SAP GRC, MetricStream, and Workiva.</p>
+
+  <div class="grc-grid">
+    <div class="grc-card"><span class="grc-badge">Flagship</span><span class="grc-icon">🎯</span><h4>Risk-Control Matrix</h4><p>SOX/SAP-style RCM. Risk → controls → effectiveness rating. Inherent vs residual risk per law.</p></div>
+    <div class="grc-card"><span class="grc-icon">📋</span><h4>Issue & Action Tracker (CAPA)</h4><p>Owner-due-status workflow. Critical N answers promote to CAPA in one click. Overdue auto-flag.</p></div>
+    <div class="grc-card"><span class="grc-icon">📈</span><h4>KRI Dashboard</h4><p>Eight portfolio Key Risk Indicators, traffic-light status, quarter-over-quarter trend.</p></div>
+    <div class="grc-card"><span class="grc-icon">🔥</span><h4>Risk Heat Map (5×5)</h4><p>Likelihood × Impact matrix. Open issues plotted by severity. The COSO/ISO 31000 standard.</p></div>
+    <div class="grc-card"><span class="grc-icon">🛡️</span><h4>Three Lines of Defense</h4><p>1st — Operations. 2nd — Risk & Compliance. 3rd — Internal Audit. The IIA framework.</p></div>
+    <div class="grc-card"><span class="grc-icon">⚙️</span><h4>Continuous Control Monitoring</h4><p>8 automated checks — daily, monthly, quarterly. PASSED / AT_RISK / FAILED with findings.</p></div>
+    <div class="grc-card"><span class="grc-icon">🚦</span><h4>Segregation of Duties</h4><p>Conflicting role detector — initiator/approver, maker/checker. Standard SOX control.</p></div>
+  </div>
+
+  <!-- RCM Sample -->
+  <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;margin-top:3rem;margin-bottom:.5rem;">Risk-Control Matrix — Sample</h3>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:1rem;">If residual &gt; 8, walk the Audit Committee through it.</p>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Risk</th><th>Inherent</th><th>Control</th><th>Effectiveness</th><th>Residual</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Fire NOC expiry · FIRE RW5</td><td class="rcm-risk">5×5 = 25</td><td>Annual NOC + monthly drill + AMC</td><td class="rcm-e">E</td><td>10</td></tr>
+      <tr><td>POSH ICC invalid · POSH RW5</td><td class="rcm-risk">4×5 = 20</td><td>3-yr appointment + quarterly meet</td><td class="rcm-pe">PE</td><td>12</td></tr>
+      <tr><td>PF challan default · PF RW5</td><td class="rcm-risk">4×5 = 20</td><td>Auto challan + monthly recon</td><td class="rcm-e">E</td><td>8</td></tr>
+      <tr><td>DPDP DSR breach · DPDP RW5</td><td class="rcm-risk">3×5 = 15</td><td>30-day SLA tracker + DPO review</td><td class="rcm-pe">PE</td><td>10</td></tr>
+      <tr><td>Min-wage shortfall · WAGES RW5</td><td class="rcm-risk">3×5 = 15</td><td>Quarterly state-rate sync + payroll</td><td class="rcm-e">E</td><td>6</td></tr>
+    </tbody>
+  </table>
+
+  <!-- KRI -->
+  <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;margin-top:3rem;margin-bottom:.5rem;">KRI Dashboard — Portfolio View</h3>
+  <div class="kri-grid" style="margin-top:1rem;">
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-001</div><div class="kri-val">82.4</div><div class="kri-name">Avg SHI · target ≥80</div></div>
+    <div class="kri-card kri-bad"><div class="kri-code">KRI-002</div><div class="kri-val">18</div><div class="kri-name">Critical Gaps · target ≤15</div></div>
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-003</div><div class="kri-val">3</div><div class="kri-name">Licences &lt;30d · target ≤5</div></div>
+    <div class="kri-card kri-warn"><div class="kri-code">KRI-004</div><div class="kri-val">2</div><div class="kri-name">CAPA Overdue · target =0</div></div>
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-005</div><div class="kri-val">1</div><div class="kri-name">High-Risk Vendors · ≤2</div></div>
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-006</div><div class="kri-val">₹6.4L</div><div class="kri-name">Litigation · ≤₹10L</div></div>
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-007</div><div class="kri-val">4</div><div class="kri-name">Stores SHI&lt;60 · ≤5</div></div>
+    <div class="kri-card kri-ok"><div class="kri-code">KRI-008</div><div class="kri-val">1</div><div class="kri-name">DPDP DSRs · ≤2</div></div>
+  </div>
+
+  <!-- Heat Map -->
+  <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;margin-top:3rem;margin-bottom:.5rem;">Risk Heat Map (5×5) — COSO / ISO 31000</h3>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;">Top-right = extreme; committee-level intervention required.</p>
+  <div class="heat-map-wrap">
+    <div class="heat-map">
+      <div></div>
+      <div class="axis-header">I=1</div><div class="axis-header">I=2</div><div class="axis-header">I=3</div><div class="axis-header">I=4</div><div class="axis-header">I=5</div>
+      <div class="axis-label">L=5</div>
+      <div class="hcell" style="background:#ef4444">5</div><div class="hcell" style="background:#f97316">10</div><div class="hcell" style="background:#f59e0b">15</div><div class="hcell" style="background:#dc2626">20</div><div class="hcell" style="background:#7f1d1d">25</div>
+      <div class="axis-label">L=4</div>
+      <div class="hcell" style="background:#fbbf24">4</div><div class="hcell" style="background:#f97316">8</div><div class="hcell" style="background:#ef4444">12</div><div class="hcell" style="background:#dc2626">16</div><div class="hcell" style="background:#ef4444">20</div>
+      <div class="axis-label">L=3</div>
+      <div class="hcell" style="background:#84cc16">3</div><div class="hcell" style="background:#fbbf24">6</div><div class="hcell" style="background:#f97316">9</div><div class="hcell" style="background:#ef4444">12</div><div class="hcell" style="background:#dc2626">15</div>
+      <div class="axis-label">L=2</div>
+      <div class="hcell" style="background:#22c55e">2</div><div class="hcell" style="background:#84cc16">4</div><div class="hcell" style="background:#fbbf24">6</div><div class="hcell" style="background:#f97316">8</div><div class="hcell" style="background:#ef4444">10</div>
+      <div class="axis-label">L=1</div>
+      <div class="hcell" style="background:#16a34a">1</div><div class="hcell" style="background:#22c55e">2</div><div class="hcell" style="background:#84cc16">3</div><div class="hcell" style="background:#fbbf24">4</div><div class="hcell" style="background:#f97316">5</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL INVENTORY -->
+<section id="tools">
+  <div class="section-label">25 / 32 · Tool Inventory</div>
+  <h2 class="section-title">56 tools.<br>Every section at a glance.</h2>
+  <p class="section-sub">The complete tool inventory across all 11 sections of the Statutory Compliance Playbook v9.</p>
+
+  <div class="inv-section">
+    <h4>Wizard · 5 Steps <span>5</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🏠 Welcome</div><div class="inv-tool">📋 Profile</div><div class="inv-tool">📜 Applicable Laws</div><div class="inv-tool">✏️ Assessment (144 Q)</div><div class="inv-tool">📄 Report</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Dashboards <span>5</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🌐 Regional Dashboard</div><div class="inv-tool">📊 Group Heatmap</div><div class="inv-tool">🏆 Leaderboard</div><div class="inv-tool">📈 KRI Dashboard ★</div><div class="inv-tool">🔥 Risk Heat Map ★</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Risk & GRC ★ New <span>5</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🎯 RCM</div><div class="inv-tool">📋 CAPA Tracker</div><div class="inv-tool">🛡️ 3 Lines of Defense</div><div class="inv-tool">⚙️ CCM</div><div class="inv-tool">🚦 SoD Matrix</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Statutory Library <span>5</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">📚 Repository</div><div class="inv-tool">🔔 Notifications Log</div><div class="inv-tool">🎯 Micro-Linkages Map</div><div class="inv-tool">📰 Regulatory News</div><div class="inv-tool">📜 Frameworks (SOC 2 / ISO)</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Audit Workflow <span>8</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🔄 Smart Re-Assessment</div><div class="inv-tool">🎯 Sample Plan</div><div class="inv-tool">🎯 Pre-Visit</div><div class="inv-tool">📝 Letter Drafter</div><div class="inv-tool">🎓 Training Mode</div><div class="inv-tool">🎓 Training Generator</div><div class="inv-tool">📄 Policy Generator</div><div class="inv-tool">🎙️ Voice Audit</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Evidence & Reports <span>7</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">📦 Evidence Bundle</div><div class="inv-tool">🔍 Cross-Store Search</div><div class="inv-tool">📸 Photo Validator</div><div class="inv-tool">🧾 OCR Register</div><div class="inv-tool">🕓 Time-Travel</div><div class="inv-tool">⛓️ Diff</div><div class="inv-tool">🎚️ What-If</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Vendor & Third-Party <span>4</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🤝 Vendor Hub</div><div class="inv-tool">🎯 Vendor Risk Scoring</div><div class="inv-tool">📑 Vendor Scorecard</div><div class="inv-tool">🏢 Landlord Matrix</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Calendar & Operations <span>7</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">📅 Compliance Calendar</div><div class="inv-tool">🕵️ Visit Log</div><div class="inv-tool">🔮 Visit Predictor</div><div class="inv-tool">🔁 Renewal Auto</div><div class="inv-tool">🌐 Bulk Renewal</div><div class="inv-tool">💸 Cost Tracker</div><div class="inv-tool">⚖️ Liability Tree</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>AI Intelligence <span>4</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🤖 AI Co-Pilot</div><div class="inv-tool">🧠 Strategic Advisor</div><div class="inv-tool">💬 Audit Companion</div><div class="inv-tool">🏗️ Inspector Simulator</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>Specialty Compliance <span>4</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">🌍 ESG / BRSR</div><div class="inv-tool">🪪 DPDP DSR Manager</div><div class="inv-tool">📞 Whistleblower Test</div><div class="inv-tool">⚖️ Litigation Tracker</div>
+    </div>
+  </div>
+  <div class="inv-section">
+    <h4>System & Data <span>9</span></h4>
+    <div class="inv-tools">
+      <div class="inv-tool">💾 Saved</div><div class="inv-tool">📥 Bulk Import</div><div class="inv-tool">🗄️ Data Layer</div><div class="inv-tool">⬇️ CSV</div><div class="inv-tool">⬇️ JSON</div><div class="inv-tool">🔌 API/Webhook</div><div class="inv-tool">🔐 RBAC</div><div class="inv-tool">📲 Mobile</div><div class="inv-tool">🌐 Lang Toggle</div>
+    </div>
+  </div>
+</section>
+
+<!-- OPERATING RHYTHM -->
+<section id="rhythm">
+  <div class="section-label">26 / 32 · Operating Rhythm</div>
+  <h2 class="section-title">Never miss a renewal.<br>Never lose an inspection.</h2>
+  <p class="section-sub">Recommended audit cycle — daily, weekly, monthly, quarterly, annual.</p>
+  <table>
+    <thead><tr><th>Frequency</th><th>Activity</th><th>Tool</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td><span class="freq-badge freq-daily">Daily</span></td><td>CCM check review</td><td>Continuous Control Monitoring</td><td>Failed / at-risk control report</td></tr>
+      <tr><td><span class="freq-badge freq-weekly">Weekly</span></td><td>CAPA stand-up — overdue first</td><td>Issue & Action Tracker</td><td>Status updates, ownership review</td></tr>
+      <tr><td><span class="freq-badge freq-monthly">Monthly</span></td><td>Licence expiry sweep</td><td>Compliance Calendar + Renewal Workflow</td><td>Renewal alerts, vendor emails sent</td></tr>
+      <tr><td><span class="freq-badge freq-monthly">Monthly</span></td><td>Vendor compliance check</td><td>Vendor Risk Scoring</td><td>Risk-flagged vendors</td></tr>
+      <tr><td><span class="freq-badge freq-quarterly">Quarterly</span></td><td>Portfolio re-assessment</td><td>Smart Re-Assessment + Sample Plan</td><td>Updated SHI + new gaps</td></tr>
+      <tr><td><span class="freq-badge freq-quarterly">Quarterly</span></td><td>Audit Committee pack</td><td>KRI + RCM + Heat Map + Bundle</td><td>Board-ready PDF + Excel</td></tr>
+      <tr><td><span class="freq-badge freq-annual">Annual</span></td><td>RCM refresh</td><td>Risk-Control Matrix</td><td>Updated risk scores + control effectiveness</td></tr>
+      <tr><td><span class="freq-badge freq-adhoc">Ad-hoc</span></td><td>Post-inspection defence</td><td>Time-Travel + Audit Companion</td><td>Defence documentation</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ROLES -->
+<section id="roles">
+  <div class="section-label">27 / 32 · Roles & Responsibilities</div>
+  <h2 class="section-title">Eight roles.<br>Role-filtered views via RBAC.</h2>
+  <div class="roles-grid">
+    <div class="role-card">
+      <h4>Field Auditor</h4>
+      <p class="role-desc">The boots-on-floor — runs the 5-step wizard, captures evidence, files notes.</p>
+      <div class="role-tools"><span class="role-tool">Wizard</span><span class="role-tool">Co-Pilot</span><span class="role-tool">Vendor Hub</span><span class="role-tool">Voice Audit</span><span class="role-tool">Photo Validator</span></div>
+    </div>
+    <div class="role-card">
+      <h4>Audit Manager</h4>
+      <p class="role-desc">Plans the cycle, manages CAPA, owns the Pre-Visit briefings.</p>
+      <div class="role-tools"><span class="role-tool">Smart Re-Assessment</span><span class="role-tool">Sample Plan</span><span class="role-tool">CAPA</span><span class="role-tool">Pre-Visit</span><span class="role-tool">Cost Tracker</span></div>
+    </div>
+    <div class="role-card">
+      <h4>Risk Manager</h4>
+      <p class="role-desc">Owns the GRC artefacts; drives the Risk Committee agenda.</p>
+      <div class="role-tools"><span class="role-tool">KRI</span><span class="role-tool">Heat Map</span><span class="role-tool">RCM</span><span class="role-tool">CCM</span><span class="role-tool">Litigation</span><span class="role-tool">3LoD</span></div>
+    </div>
+    <div class="role-card">
+      <h4>DPO</h4>
+      <p class="role-desc">Data Privacy Officer — owns DPDP, DSR SLAs, POS consent flow.</p>
+      <div class="role-tools"><span class="role-tool">DPDP DSR Manager</span><span class="role-tool">POS DPDP Q's</span><span class="role-tool">Notifications (DPDP)</span></div>
+    </div>
+    <div class="role-card">
+      <h4>Store Manager</h4>
+      <p class="role-desc">Read-only access to their store. Acts on assigned CAPA items.</p>
+      <div class="role-tools"><span class="role-tool">Pre-Visit Checklist (RO)</span><span class="role-tool">Assigned CAPAs</span></div>
+    </div>
+    <div class="role-card">
+      <h4>Regional Head</h4>
+      <p class="role-desc">Operations leader — owns renewal sweeps and regional heatmaps.</p>
+      <div class="role-tools"><span class="role-tool">Group Heatmap</span><span class="role-tool">Drill-to-Store</span><span class="role-tool">Renewal</span><span class="role-tool">Bulk Renewal</span></div>
+    </div>
+    <div class="role-card">
+      <h4>Audit Committee</h4>
+      <p class="role-desc">Board-level oversight — receives pre-read pack 24 hrs before each meeting.</p>
+      <div class="role-tools"><span class="role-tool">Evidence Bundle</span><span class="role-tool">KRI</span><span class="role-tool">RCM</span><span class="role-tool">Heat Map</span><span class="role-tool">Group Dashboard</span></div>
+    </div>
+    <div class="role-card">
+      <h4>External Auditor</h4>
+      <p class="role-desc">Big-4 / boutique — receives the ZIP for audit defence.</p>
+      <div class="role-tools"><span class="role-tool">Evidence Bundle (ZIP)</span><span class="role-tool">Audit Trail</span><span class="role-tool">RCM Excel</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSINESS CASE -->
+<section id="biz">
+  <div class="section-label">28 / 32 · The Business Case</div>
+  <h2 class="section-title">Conservative annual<br>benefit: ₹50L+</h2>
+  <p class="section-sub">Zero licensing cost. Zero IT setup. Implementation already invested. The recurring upside is measurable — and conservative.</p>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="biz-val">₹20L</span><h4>Audit Cycle Savings</h4><p>~30% time reduction via Smart Re-Assessment across 80 stores annually.</p></div>
+    <div class="biz-card"><span class="biz-val">₹15–30L</span><h4>Penalty Avoidance</h4><p>Renewal Auto-Workflow + Compliance Calendar prevent ₹50K–2L incidents per missed Fire NOC.</p></div>
+    <div class="biz-card"><span class="biz-val">₹15–50L</span><h4>GRC Tool Licensing Avoided</h4><p>SAP GRC, MetricStream, Workiva equivalents at zero cost.</p></div>
+    <div class="biz-card"><span class="biz-val">Days→Hrs</span><h4>Audit Committee Prep</h4><p>Quarterly board pack: from days of consolidation to single-click bundle.</p></div>
+  </div>
+</section>
+
+<!-- PEER COMPARISON -->
+<section id="compare">
+  <div class="section-label">29 / 32 · Peer Comparison</div>
+  <h2 class="section-title">SCP v9 vs<br>SAP GRC, MetricStream, Workiva.</h2>
+  <table class="compare-table">
+    <thead><tr><th>Dimension</th><th>SCP V9 — Sai Group</th><th>SAP GRC / MetricStream / Workiva</th></tr></thead>
+    <tbody>
+      <tr><td>Annual licensing</td><td class="col-us">₹0</td><td class="col-them">₹15L – 50L</td></tr>
+      <tr><td>Deployment time</td><td class="col-us">30 seconds (open HTML)</td><td class="col-them">6 – 12 months IT project</td></tr>
+      <tr><td>Customisation</td><td class="col-us">Built for Indian retail compliance</td><td class="col-them">Generic SOX / ISO frameworks</td></tr>
+      <tr><td>GRC artefacts</td><td class="col-us">RCM · CAPA · KRI · Heat Map · 3LoD · CCM · SoD</td><td class="col-them">RCM · CAPA · KRI · Heat Map · 3LoD · CCM · SoD</td></tr>
+      <tr><td>Citation library</td><td class="col-us">141 Indian retail citations baked in</td><td class="col-them">Configured by customer</td></tr>
+      <tr><td>External auditor handoff</td><td class="col-us">ZIP + SHA-256 manifest, single click</td><td class="col-them">Vendor-provided export</td></tr>
+      <tr><td>Maintenance burden</td><td class="col-us">Internal Audit team — no IT</td><td class="col-them">Dedicated admins + vendor SLA</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ANTI-FABRICATION -->
+<section id="controls">
+  <div class="section-label">30 / 32 · Anti-Fabrication Controls</div>
+  <h2 class="section-title">Five controls that make every<br>assessment defensible in court.</h2>
+  <div class="controls-grid">
+    <div class="control-card"><div class="control-num">1</div><div><h4>Photo Evidence</h4><p>Doc-mandatory questions require uploads. Missing photos flag answers as "unverified" in the bundle.</p></div></div>
+    <div class="control-card"><div class="control-num">2</div><div><h4>Cross-Validation</h4><p>Engine catches logical impossibilities — PF compliant but enrolment count below declared employees.</p></div></div>
+    <div class="control-card"><div class="control-num">3</div><div><h4>Audit Trail</h4><p>Every answer recorded with timestamp + user. Overrides surface in the Evidence Bundle.</p></div></div>
+    <div class="control-card"><div class="control-num">4</div><div><h4>SHA-256 Manifest</h4><p>Bundle ships with a checksum proving the Excel was not modified after generation. Tampering changes the hash.</p></div></div>
+    <div class="control-card"><div class="control-num">5</div><div><h4>CCM Independence</h4><p>Even if an auditor falsifies a question, CCM's automated checks can flag the contradiction independently.</p></div></div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="section-label">32 / 32 · End of Walkthrough</div>
+  <h2>25 laws · 144 questions<br>56 tools · 7 GRC modules<br><em style="font-style:italic;color:rgba(192,57,43,0.7);">One HTML file.</em></h2>
+  <p>Designed & developed by Srinathsai.D for Sai Group Internal Audit. Confidential. V9.0 GRC Edition.</p>
+  <div class="brand-list">
+    <span class="brand-tag">Vasthra</span>
+    <span class="brand-tag">Casa Living</span>
+    <span class="brand-tag">Tarang</span>
+    <span class="brand-tag">Sangam Mart</span>
+    <span class="brand-tag">Apex Retail</span>
+  </div>
+</div>
+
+</body>
+</html>
