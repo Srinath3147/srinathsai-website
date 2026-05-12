@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Srinathsai Dachepalli's Projects — Audit Automation, Fraud Detection, Data Analytics Tools">
+    <title>Projects | Srinathsai Dachepalli</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Srinath<span class="logo-accent">Sai</span><span class="logo-dot">.</span></a>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#about" class="nav-link">About</a>
+                <a href="index.html#skills" class="nav-link">Skills</a>
+                <a href="index.html#experience" class="nav-link">Experience</a>
+                <a href="projects.html" class="nav-link active">Projects</a>
+                <a href="index.html#resume" class="nav-link">Resume</a>
+                <a href="index.html#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="theme-icon sun">☀️</span><span class="theme-icon moon">🌙</span></button>
+                <button id="nav-toggle" class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Projects Page Header -->
+    <section class="projects-page-header">
+        <div class="container">
+            <a href="index.html" class="back-link">← Back to Portfolio</a>
+            <h1 class="page-title">All <span class="gradient-text">Projects</span></h1>
+            <p class="page-desc">A complete collection of my audit automation tools, data analytics solutions, and technology projects.</p>
+            <!-- Search & Filter -->
+            <div class="project-controls">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="project-search" placeholder="Search projects...">
+                </div>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="automation">Automation</button>
+                    <button class="filter-btn" data-filter="analytics">Analytics</button>
+                    <button class="filter-btn" data-filter="dashboard">Dashboard</button>
+                    <button class="filter-btn" data-filter="fraud">Fraud Detection</button>
+                    <button class="filter-btn" data-filter="vba">VBA Tools</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- All Projects Grid -->
+    <section class="section" style="padding-top:2rem;">
+        <div class="container">
+            <div class="projects-grid" id="all-projects-grid"></div>
+            <p class="no-results" id="no-results" style="display:none;">No projects found matching your search.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container"><div class="footer-bottom"><p>&copy; 2026 Srinathsai Dachepalli | <a href="https://srinathsai.com">srinathsai.com</a></p></div></div>
+    </footer>
+
+    <button id="scroll-top" class="scroll-top" aria-label="Scroll to top">↑</button>
+
+    <!-- Project Detail Modal -->
+    <div id="project-modal" class="modal"><div class="modal-overlay"></div><div class="modal-content"><button class="modal-close" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

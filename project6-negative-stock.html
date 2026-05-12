@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Negative Stock Analysis Tool | Srinathsai Dachepalli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .nav-logo { font-family: 'Space Grotesk', sans-serif; }
+        .project-detail-header { padding: 8rem 0 3rem; background: linear-gradient(to bottom, rgba(10, 10, 26, 0.8), var(--bg)); }
+        .project-detail-icon { font-size: 4rem; margin-bottom: 1.5rem; background: var(--glass); width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+        .project-title { font-size: 3rem; margin-bottom: 1rem; color: #fff; }
+        .project-desc-lead { font-size: 1.1rem; color: var(--text2); max-width: 800px; margin-bottom: 2rem; }
+        .project-content-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 3rem; padding-bottom: 5rem; }
+        .content-block { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; margin-bottom: 2rem; }
+        .content-block h3 { margin-bottom: 1.25rem; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; color: var(--accent); }
+        .feature-list { list-style: none; } .feature-list li { padding-left: 25px; position: relative; margin-bottom: 12px; color: var(--text2); }
+        .feature-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .sidebar-widget { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+        .action-links { display: flex; flex-direction: column; gap: 1rem; }
+        .tech-tag { padding: 4px 12px; background: rgba(255,255,255,0.05); border-radius: 20px; font-size: 0.8rem; border: 1px solid var(--border); margin-right: 5px; margin-bottom: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <nav class="navbar scrolled"><div class="nav-container"><a href="index.html" class="nav-logo">Srinath<span style="color:var(--accent)">Sai</span>.</a><div class="nav-menu"><a href="index.html">Home</a><a href="projects.html" class="active">Projects</a></div></div></nav>
+    <div class="container">
+        <header class="project-detail-header">
+            <div class="project-detail-icon">📦</div>
+            <h1 class="project-title">Negative Stock Analysis Tool</h1>
+            <p class="project-desc-lead">Inventory analysis tool identifying and flagging negative stock entries to detect discrepancies.</p>
+        </header>
+        <div class="project-content-grid">
+            <main>
+                <div class="content-block"><h3>Detailed Project Overview</h3><p>This inventory integrity tool systematically analyzes warehouse data to identify negative stock balances—a critical indicator of operational failure, data entry errors, or potential inventory theft.</p></div>
+                <div class="content-block"><h3>Key Capabilities & Features</h3><ul class="feature-list"><li>Automated daily detection of negative stock balances across multiple warehouses</li>
+<li>Root cause analysis engine that traces inventory movements back 180 days</li>
+<li>Identification of systemic data entry errors and ERP synchronization issues</li>
+<li>Consolidated reporting for regional and headquarters inventory managers</li>
+<li>Historical trend analysis to identify recurring stock discrepancies</li>
+<li>Automated alerts for items with high valuation and negative balances</li></ul></div>
+                <div class="content-block" style="background:rgba(56, 189, 248, 0.05); border-color:var(--accent);"><h3>Business Impact & ROI</h3><p style="font-size:1.2rem; color:#fff; font-weight:500;">Identified inventory discrepancies worth ₹2.8Cr and reduced negative stock incidents by 40%.</p></div>
+            </main>
+            <aside>
+                <div class="sidebar-widget"><h4>Tech Stack</h4><div style="margin-top:1rem;"><span class="tech-tag">Python</span><span class="tech-tag">Pandas</span><span class="tech-tag">Excel</span><span class="tech-tag">Data Analytics</span></div></div>
+                <div class="sidebar-widget"><h4>Project Resources</h4><div class="action-links">
+                    <a href="assets/presentations/project6-negative-stock.html" class="btn btn-outline" target="_blank">View Full Presentation Link →</a>
+                </div></div>
+            </aside>
+        </div>
+    </div>
+</body>
+</html>

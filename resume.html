@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume - Srinathsai Dachepalli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a0a1a;
+            --text: #1a1a1a;
+            --text2: #4b5563;
+            --accent: #00d4ff;
+            --border: #e5e7eb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f3f4f6;
+            color: var(--text);
+            line-height: 1.5;
+            padding: 40px 20px;
+        }
+        .resume-paper {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 60px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: -1px; }
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text2);
+        }
+        .contact-info span { display: flex; align-items: center; gap: 5px; }
+
+        section { margin-bottom: 30px; }
+        h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .summary p { color: var(--text2); font-size: 0.95rem; line-height: 1.6; }
+
+        .exp-item { margin-bottom: 20px; }
+        .exp-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+        .exp-title { font-weight: 700; font-size: 1.05rem; }
+        .exp-date { color: var(--text2); font-size: 0.85rem; font-weight: 500; }
+        .exp-company { color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; display: block; }
+        .exp-details { list-style: disc; padding-left: 20px; font-size: 0.9rem; color: var(--text2); }
+        .exp-details li { margin-bottom: 5px; }
+
+        .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .skill-cat h4 { font-size: 0.85rem; color: var(--primary); margin-bottom: 8px; text-transform: uppercase; }
+        .skill-list { font-size: 0.9rem; color: var(--text2); }
+
+        .cert-item { margin-bottom: 10px; font-size: 0.9rem; }
+        .cert-name { font-weight: 600; color: var(--primary); }
+        .cert-issuer { color: var(--text2); }
+
+        .no-print-tools {
+            max-width: 850px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-print { background: var(--primary); color: #fff; border: none; }
+        .btn-print:hover { opacity: 0.9; }
+        .back-btn { color: var(--text2); }
+
+        @media print {
+            body { padding: 0; background: #fff; }
+            .resume-paper { box-shadow: none; padding: 40px; max-width: 100%; }
+            .no-print-tools { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print-tools">
+        <a href="index.html" class="back-btn">← Back to Portfolio</a>
+        <button onclick="window.print()" class="btn btn-print">Download as PDF / Print</button>
+    </div>
+
+    <div class="resume-paper">
+        <header>
+            <h1 id="res-name">Srinathsai Dachepalli</h1>
+            <div class="contact-info">
+                <span id="res-loc">📍 Hyderabad, India</span>
+                <span id="res-phone">📞 +91-9666690871</span>
+                <span id="res-email">✉️ s7ai@srinathsai.com</span>
+            </div>
+        </header>
+
+        <section class="summary">
+            <h2>Professional Summary</h2>
+            <p id="res-summary"></p>
+        </section>
+
+        <section>
+            <h2>Work Experience</h2>
+            <div id="res-experience"></div>
+        </section>
+
+        <section>
+            <h2>Skills</h2>
+            <div class="skills-grid" id="res-skills"></div>
+        </section>
+
+        <section>
+            <h2>Certifications</h2>
+            <div id="res-certs"></div>
+        </section>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof config === 'undefined') return;
+            const p = config.profile;
+            
+            document.getElementById('res-name').textContent = p.fullName;
+            document.getElementById('res-loc').textContent = '📍 ' + p.location;
+            document.getElementById('res-phone').textContent = '📞 ' + p.phone;
+            document.getElementById('res-email').textContent = '✉️ ' + p.email;
+            
+            const linkedinEl = document.createElement('span');
+            linkedinEl.innerHTML = '🔗 <a href="' + config.social.linkedin + '" target="_blank" style="color:var(--text2); text-decoration:none;">LinkedIn Profile</a>';
+            document.querySelector('.contact-info').appendChild(linkedinEl);
+            
+            document.getElementById('res-summary').textContent = p.summary;
+
+            // Experience
+            const expContainer = document.getElementById('res-experience');
+            expContainer.innerHTML = config.experience.map(exp => `
+                <div class="exp-item">
+                    <div class="exp-header">
+                        <span class="exp-title">${exp.role}</span>
+                        <span class="exp-date">${exp.date}</span>
+                    </div>
+                    <span class="exp-company">${exp.company}</span>
+                    <ul class="exp-details">
+                        ${exp.details.map(d => `<li>${d}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            // Skills
+            const skillsContainer = document.getElementById('res-skills');
+            const cats = { programming: 'Technical Skills', analytics: 'Data Analytics', audit: 'Audit & Compliance' };
+            skillsContainer.innerHTML = Object.keys(cats).map(cat => `
+                <div class="skill-cat">
+                    <h4>${cats[cat]}</h4>
+                    <p class="skill-list">${config.skills[cat].map(s => s.name).join(', ')}</p>
+                </div>
+            `).join('');
+
+            // Certs
+            const certsContainer = document.getElementById('res-certs');
+            certsContainer.innerHTML = config.certifications.map(c => `
+                <div class="cert-item">
+                    <span class="cert-name">${c.name}</span> — <span class="cert-issuer">${c.issuer}</span>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

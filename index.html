@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Srinathsai Dachepalli — Internal Auditor specializing in intelligent audit solutions, compliance frameworks, and data-driven insights.">
+    <meta name="keywords" content="Srinathsai Dachepalli, Internal Auditor, Audit Technology, Portfolio, SOX, IFC">
+    <meta name="author" content="Srinathsai Dachepalli">
+    <meta property="og:title" content="Srinathsai Dachepalli | Internal Auditor Portfolio">
+    <meta property="og:description" content="Internal Auditor | Risk Assessment | Compliance Specialist">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://srinathsai.com">
+    <title>Srinathsai Dachepalli | Professional Portfolio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader"><div class="loader"><div class="loader-logo">SD</div><div class="loader-bar"><div class="loader-fill"></div></div><p class="loader-text">Loading Portfolio...</p></div></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ========== NAVBAR ========== -->
+    <nav id="navbar" class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-logo">Srinath<span class="logo-accent">Sai</span><span class="logo-dot">.</span></a>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link active" data-section="home">Home</a>
+                <a href="#about" class="nav-link" data-section="about">About</a>
+                <a href="#skills" class="nav-link" data-section="skills">Skills</a>
+                <a href="#experience" class="nav-link" data-section="experience">Experience</a>
+                <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+                <a href="#certifications" class="nav-link" data-section="certifications">Certifications</a>
+                <a href="#resume" class="nav-link" data-section="resume">Resume</a>
+                <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+            </div>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span class="theme-icon sun">☀️</span>
+                    <span class="theme-icon moon">🌙</span>
+                </button>
+                <button id="nav-toggle" class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== HERO ========== -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge anim-fade-in"><span class="badge-pulse"></span> Open to Opportunities</div>
+                <h1 class="hero-name anim-fade-up">Hi, I'm <span class="gradient-text" id="hero-first-name">Srinathsai</span><br><span id="hero-last-name">Dachepalli</span></h1>
+                <div class="hero-role anim-fade-up d1"><span class="typing-label">I'm a </span><span id="typed-text" class="typed-text"></span><span class="typing-cursor">|</span></div>
+                <p class="hero-desc anim-fade-up d2" id="hero-summary">Bridging the gap between audit excellence and technology innovation — building intelligent automation solutions, data-driven insights, and compliance frameworks that transform how organizations operate.</p>
+                <div class="hero-cta anim-fade-up d3">
+                    <a href="#projects" class="btn btn-primary">View Projects</a>
+                    <a href="#contact" class="btn btn-glass">Contact Me</a>
+                    <a href="#resume" class="btn btn-outline">Access Resume</a>
+                </div>
+                <div class="hero-social anim-fade-up d4">
+                    <a href="https://github.com/srinathsai" target="_blank" class="social-link" aria-label="GitHub">GH</a>
+                    <a href="https://linkedin.com/in/srinathsai" target="_blank" class="social-link" aria-label="LinkedIn">IN</a>
+                    <a href="mailto:s7ai@srinathsai.com" class="social-link" aria-label="Email">✉</a>
+                </div>
+            </div>
+            <div class="hero-right anim-fade-in d2">
+                <div class="hero-image-wrapper">
+                    <img src="assets/images/profile.jpg" class="hero-image-profile" alt="Srinathsai Dachepalli">
+                    <div class="hero-image-ring"></div>
+                    <div class="hero-image-ring r2"></div>
+                    <!-- Floating tech icons -->
+                    <div class="float-icon fi1">🐍</div>
+                    <div class="float-icon fi2">📊</div>
+                    <div class="float-icon fi3">⚙️</div>
+                    <div class="float-icon fi4">🔍</div>
+                    <div class="float-icon fi5">💻</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-stats anim-fade-up d4">
+            <div class="hero-stat"><span class="stat-num" data-count="9">0</span><span class="stat-plus">+</span><span class="stat-lbl">Years Experience</span></div>
+            <div class="hero-stat"><span class="stat-num" data-count="15">0</span><span class="stat-plus">+</span><span class="stat-lbl">Projects Built</span></div>
+            <div class="hero-stat"><span class="stat-num" data-count="25">0</span><span class="stat-plus">+</span><span class="stat-lbl">Automations</span></div>
+            <div class="hero-stat"><span class="stat-num" data-count="100">0</span><span class="stat-plus">+</span><span class="stat-lbl">Audits Completed</span></div>
+        </div>
+        <div class="scroll-indicator"><div class="mouse"><div class="wheel"></div></div><span>Scroll</span></div>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section id="about" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// About Me</span><h2 class="section-title">My <span class="gradient-text">Story</span></h2></div>
+            <div class="about-grid">
+                <div class="about-image reveal-left">
+                    <div class="about-img-wrapper"><img src="assets/images/profile.jpg" class="about-img-profile" alt="Srinathsai Dachepalli"><div class="about-ring"></div></div>
+                </div>
+                <div class="about-content reveal-right">
+                    <h3 class="about-subtitle" id="about-subtitle">Results-Oriented Internal Auditor</h3>
+                    <div id="about-bio">
+                        <p>I am a results-oriented Internal Auditor skilled in <strong>risk assessment</strong>, <strong>control testing</strong>, and <strong>data analytics</strong>. My professional focus is on enhancing compliance with <strong>IFC and SOX standards</strong> while streamlining audit processes through data-driven automation.</p>
+                        <p>At <strong>Lifestyle International</strong>, I lead audit automation initiatives — developing Python-based tools for fraud detection, risk assessment dashboards, and automated sampling systems. My journey spans from meticulous compliance work to building cutting-edge tools that transform how audit teams operate.</p>
+                    </div>
+                    <div class="about-cards">
+                        <div class="about-card"><span class="about-card-icon">🔍</span><h4>Audit Excellence</h4><p>IFC, SOX, Risk Assessment &amp; Fraud Detection</p></div>
+                        <div class="about-card"><span class="about-card-icon">🐍</span><h4>Python Automation</h4><p>Building tools that save 100+ hours annually</p></div>
+                        <div class="about-card"><span class="about-card-icon">📊</span><h4>Data Analytics</h4><p>Turning raw data into actionable audit insights</p></div>
+                        <div class="about-card"><span class="about-card-icon">⚡</span><h4>Process Innovation</h4><p>Streamlining workflows with modern technology</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SKILLS ========== -->
+    <section id="skills" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// My Skills</span><h2 class="section-title">Technical <span class="gradient-text">Arsenal</span></h2></div>
+            <div class="skills-tabs">
+                <button class="skill-tab active" data-tab="programming">💻 Programming</button>
+                <button class="skill-tab" data-tab="analytics">📊 Analytics</button>
+                <button class="skill-tab" data-tab="audit">🔍 Audit</button>
+                <button class="skill-tab" data-tab="tools">🛠️ Tools</button>
+                <button class="skill-tab" data-tab="soft">🤝 Soft Skills</button>
+            </div>
+            <div class="skills-content">
+                <div class="skill-panel active" id="panel-programming">
+                    <div class="skills-grid" id="grid-programming"></div>
+                </div>
+                <div class="skill-panel" id="panel-analytics">
+                    <div class="skills-grid" id="grid-analytics"></div>
+                </div>
+                <div class="skill-panel" id="panel-audit">
+                    <div class="skills-grid" id="grid-audit"></div>
+                </div>
+                <div class="skill-panel" id="panel-tools">
+                    <div class="skills-grid" id="grid-tools"></div>
+                </div>
+                <div class="skill-panel" id="panel-soft">
+                    <div class="skills-grid" id="grid-soft"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== EXPERIENCE ========== -->
+    <section id="experience" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// Career Path</span><h2 class="section-title">Professional <span class="gradient-text">Experience</span></h2></div>
+            <div class="resume-gate" id="experience-gate">
+                <div class="lock-visual"><div class="lock-circle"><span>🔒</span></div></div>
+                <h3>Experience Protected</h3>
+                <p>Enter the access code to view my detailed professional history.</p>
+                <div class="resume-form">
+                    <div class="resume-input-wrap">
+                        <input type="password" id="experience-password" placeholder="Enter access code" autocomplete="off">
+                        <button id="experience-submit" class="btn btn-primary">Unlock</button>
+                    </div>
+                    <p id="experience-error" class="resume-error"></p>
+                </div>
+            </div>
+            <div id="experience-content" style="display:none;">
+                <div class="timeline" id="experience-timeline">
+                    <!-- Dynamic Experience -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PROJECTS (Featured) ========== -->
+    <section id="projects" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// My Work</span><h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2></div>
+            <div class="projects-grid" id="featured-projects"></div>
+            <div class="projects-cta"><a href="projects.html" class="btn btn-primary btn-lg">View All Projects →</a></div>
+        </div>
+    </section>
+
+    <!-- ========== CERTIFICATIONS ========== -->
+    <section id="certifications" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// Credentials</span><h2 class="section-title">Certifications &amp; <span class="gradient-text">Achievements</span></h2></div>
+            <div class="cert-grid" id="certifications-grid">
+                <!-- Dynamic Certifications -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== RESUME ========== -->
+    <section id="resume" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// Resume</span><h2 class="section-title">Resume <span class="gradient-text">Access</span></h2></div>
+            <div class="resume-gate" id="resume-gate">
+                <div class="lock-visual"><div class="lock-circle"><span>🔒</span></div></div>
+                <h3>Protected Content</h3>
+                <p>Enter the access code to view and download my professional resume.</p>
+                <div class="resume-form">
+                    <div class="resume-input-wrap">
+                        <input type="password" id="resume-password" placeholder="Enter access code" autocomplete="off">
+                        <button id="resume-submit" class="btn btn-primary">Unlock</button>
+                    </div>
+                    <p id="resume-error" class="resume-error"></p>
+                </div>
+                <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+                    <p style="font-size:.9rem;color:var(--text2);margin-bottom:.75rem;">Don't have the access code? Contact me:</p>
+                    <div style="display:flex;flex-direction:column;gap:.5rem;align-items:center;">
+                        <a href="tel:9666690871" style="color:var(--accent);font-size:.95rem;font-weight:500;">📞 9666690871</a>
+                        <a href="mailto:s7ai@srinathsai.com" style="color:var(--accent);font-size:.95rem;font-weight:500;">✉️ s7ai@srinathsai.com</a>
+                    </div>
+                </div>
+            </div>
+            <div id="resume-viewer" class="resume-viewer">
+                <div class="resume-success"><span>✅</span><h3>Resume Unlocked Successfully!</h3></div>
+                <iframe id="resume-iframe" src="" width="100%" height="800" style="border:none;border-radius:12px;"></iframe>
+                <a href="assets/resume/resume.pdf" download class="btn btn-primary" style="margin-top:1.5rem;">📥 Download Resume</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section id="contact" class="section">
+        <div class="container">
+            <div class="section-header"><span class="section-tag">// Get In Touch</span><h2 class="section-title">Contact <span class="gradient-text">Me</span></h2></div>
+            <div class="contact-grid">
+                <form id="contact-form" class="contact-form reveal-left" action="https://formsubmit.co/s7ai@srinathsai.com" method="POST">
+                    <!-- FormSubmit Configurations -->
+                    <input type="hidden" name="_subject" value="New Portfolio Inquiry!">
+                    <input type="hidden" name="_template" value="table">
+                    <input type="hidden" name="_captcha" value="false">
+
+                    <div class="form-group"><input type="text" name="name" id="c-name" required placeholder=" "><label for="c-name">Full Name</label></div>
+                    <div class="form-group"><input type="email" name="email" id="c-email" required placeholder=" "><label for="c-email">Email Address</label></div>
+                    <div class="form-group"><textarea name="message" id="c-msg" rows="5" required placeholder=" "></textarea><label for="c-msg">Your Message</label></div>
+                    <button type="submit" class="btn btn-primary btn-full">Send Message →</button>
+                </form>
+                <div class="contact-info reveal-right">
+                    <div class="contact-card">
+                        <div class="contact-item"><div class="ci-icon">✉️</div><div><h4>Email</h4><a href="mailto:s7ai@srinathsai.com">s7ai@srinathsai.com</a></div></div>
+                        <div class="contact-item"><div class="ci-icon">📱</div><div><h4>WhatsApp</h4><a href="https://wa.me/919666690871" target="_blank">Chat on WhatsApp</a></div></div>
+                        <div class="contact-item"><div class="ci-icon">📍</div><div><h4>Location</h4><span>Hyderabad, India</span></div></div>
+                        <div class="contact-item"><div class="ci-icon">💼</div><div><h4>LinkedIn</h4><a href="https://linkedin.com/in/srinathsai" target="_blank">linkedin.com/in/srinathsai</a></div></div>
+                        <div class="contact-item"><div class="ci-icon">🐙</div><div><h4>GitHub</h4><a href="https://github.com/srinathsai" target="_blank">github.com/srinathsai</a></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand"><a href="#home" class="nav-logo">Srinath<span class="logo-accent">Sai</span><span class="logo-dot">.</span></a><p>Internal Auditor specializing in intelligent audit solutions and compliance.</p></div>
+                <div class="footer-links"><h4>Quick Links</h4><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
+                <div class="footer-social-col"><h4>Connect</h4><div class="social-row"><a href="https://github.com/srinathsai" target="_blank" class="social-link">GH</a><a href="https://linkedin.com/in/srinathsai" target="_blank" class="social-link">IN</a><a href="mailto:s7ai@srinathsai.com" class="social-link">✉</a></div></div>
+            </div>
+            <div class="footer-bottom"><p>&copy; 2026 Srinathsai Dachepalli. All rights reserved. | <a href="https://srinathsai.com">srinathsai.com</a></p></div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top -->
+    <button id="scroll-top" class="scroll-top" aria-label="Scroll to top">↑</button>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal"><div class="modal-overlay"></div><div class="modal-content"><button class="modal-close" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
